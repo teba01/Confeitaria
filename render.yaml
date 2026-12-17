@@ -1,0 +1,50 @@
+# =============================================================================
+# Configuração de publicação no Render (Blueprint)
+# =============================================================================
+# No Render: New > Blueprint > escolha este repositório. O Render lê este
+# arquivo e cria o serviço da API com tudo configurado. Os valores marcados
+# com "sync: false" são pedidos na tela, na primeira publicação.
+#
+# A cada publicação, o build:
+#   1. instala as dependências (inclusive as de desenvolvimento, necessárias
+#      para compilar e rodar o Prisma);
+#   2. compila a API;
+#   3. aplica migrações pendentes no banco (prisma migrate deploy);
+#   4. roda o seed, que só cria o que falta (não duplica nada).
+# =============================================================================
+services:
+  - type: web
+    name: confeitaria-api
+    runtime: node
+    plan: free
+    # Mesma região do banco no Neon (AWS US East / N. Virginia) para respostas rápidas.
+    region: virginia
+    buildCommand: >-
+      npm ci --include=dev &&
+      npm run build --workspace apps/api &&
+      npm run prisma:deploy --workspace apps/api &&
+      npm run prisma:seed --workspace apps/api
+    startCommand: npm run start --workspace apps/api
+    healthCheckPath: /saude
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: JWT_EXPIRACAO
+        value: 12h
+      # Gerado automaticamente pelo Render: uma chave longa e aleatória.
+      - key: JWT_SEGREDO
+        generateValue: true
+      # Pedidos na tela do Render:
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_SENHA
+        sync: false
+      - key: FRONTEND_URL
+        sync: false

@@ -1,0 +1,690 @@
+// =============================================================================
+// MODELO DE DADOS — SISTEMA DA CONFEITARIA
+// =============================================================================
+// Documento de referência: "Arquitetura e modelo de dados — Sistema da confeitaria".
+//
+// Convenções:
+// - Modelos em PascalCase; tabelas e colunas no banco em snake_case (@@map).
+// - Toda tabela tem id (UUID), criado_em e atualizado_em.
+// - Nenhum registro de negócio é apagado fisicamente: usa-se o campo status.
+// - Dinheiro: Decimal(12,2) · Quantidade: Decimal(14,4) · Custo unitário: Decimal(14,6).
+// - Tabelas "somente inclusão" (compras, histórico, movimentações, auditoria)
+//   não têm rota de edição; a auditoria também é protegida por trigger
+//   (ver prisma/sql/protecoes.sql).
+// =============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// -----------------------------------------------------------------------------
+// ENUMS
+// -----------------------------------------------------------------------------
+
+/// Situação de qualquer cadastro. Inativo some das listas, mas continua no histórico.
+enum StatusCadastro {
+  ATIVO
+  INATIVO
+}
+
+/// Perfis de acesso (Decisão 2 do documento de arquitetura).
+enum PerfilUsuario {
+  ADMINISTRADOR
+  PRODUCAO
+  ENTREGA
+}
+
+/// Tipos de movimentação de estoque (Seção 6 dos requisitos).
+enum TipoMovimentacao {
+  ENTRADA
+  CONSUMO
+  PERDA
+  AJUSTE
+  OUTROS
+}
+
+/// De onde veio a movimentação de estoque (rastreabilidade).
+enum OrigemMovimentacao {
+  COMPRA
+  PEDIDO
+  PERDA
+  AJUSTE
+  OUTROS
+}
+
+/// Status gravado do orçamento. "VENCIDO" não é gravado: é calculado
+/// (AGUARDANDO_APROVACAO + data_validade <= agora) — Seção 14 dos requisitos.
+enum StatusOrcamento {
+  AGUARDANDO_APROVACAO
+  APROVADO
+  CANCELADO
+}
+
+/// Fluxo do pedido (Seção 25 dos requisitos).
+enum StatusPedido {
+  AGUARDANDO_PRODUCAO
+  EM_PRODUCAO
+  PRONTO
+  SAIU_PARA_ENTREGA
+  ENTREGUE
+  FINALIZADO
+  CANCELADO
+}
+
+/// Tipo de desconto (Seção 21 dos requisitos).
+enum TipoDesconto {
+  PERCENTUAL
+  VALOR
+}
+
+/// Tipos de personalização de um item (Seção 20 dos requisitos).
+enum TipoPersonalizacao {
+  RECHEIO
+  PESO
+  TEMA
+  COR
+  DECORACAO
+  TOPPER
+  MENSAGEM
+  OBSERVACAO
+}
+
+/// Formas de pagamento (Seção 32 dos requisitos).
+enum FormaPagamento {
+  PIX
+  DINHEIRO
+  DEBITO
+  CREDITO
+  TRANSFERENCIA
+  OUTROS
+}
+
+/// Status de pagamento (Seção 32 dos requisitos).
+enum StatusPagamento {
+  PENDENTE
+  PARCIALMENTE_PAGO
+  PAGO
+  CANCELADO
+  ESTORNADO
+}
+
+/// Tipos de transporte (Seção 23 dos requisitos).
+enum TipoTransporte {
+  UBER
+  MOTOBOY
+  COMBUSTIVEL
+  PROPRIO
+  OUTROS
+}
+
+/// Categorias de custo de um pedido (Seção 27 dos requisitos).
+enum TipoCustoPedido {
+  INGREDIENTES
+  EMBALAGEM
+  MATERIAL
+  TRANSPORTE
+  TAXA_PAGAMENTO
+  OUTROS
+}
+
+// -----------------------------------------------------------------------------
+// CADASTROS
+// -----------------------------------------------------------------------------
+
+/// Usuário do sistema. Registrado em auditorias, perdas, compras e movimentações.
+model Usuario {
+  id            String         @id @default(uuid()) @db.Uuid
+  nome          String         @db.VarChar(120)
+  email         String         @unique @db.VarChar(160)
+  senha_hash    String         @db.VarChar(100)
+  perfil        PerfilUsuario
+  status        StatusCadastro @default(ATIVO)
+  criado_em     DateTime       @default(now()) @db.Timestamptz(3)
+  atualizado_em DateTime       @updatedAt @db.Timestamptz(3)
+
+  compras                CompraIngrediente[]
+  movimentacoes          MovimentacaoEstoque[]
+  perdas                 PerdaEstoque[]
+  orcamentos             Orcamento[]
+  cancelamentos_auditados AuditoriaCancelamentoOrcamento[]
+
+  @@map("usuario")
+}
+
+/// Cliente da confeitaria. Pode ter vários orçamentos e pedidos (Seção 12).
+model Cliente {
+  id            String         @id @default(uuid()) @db.Uuid
+  codigo        String         @unique @db.VarChar(12) // CLI-xxxxxx (Decisão 4)
+  nome          String         @db.VarChar(160)
+  telefone      String?        @db.VarChar(20)
+  whatsapp      String?        @db.VarChar(20)
+  email         String?        @db.VarChar(160)
+  endereco      String?        @db.VarChar(300)
+  observacoes   String?        @db.Text
+  status        StatusCadastro @default(ATIVO)
+  criado_em     DateTime       @default(now()) @db.Timestamptz(3)
+  atualizado_em DateTime       @updatedAt @db.Timestamptz(3)
+
+  orcamentos Orcamento[]
+  pedidos    Pedido[]
+
+  @@index([nome])
+  @@map("cliente")
+}
+
+/// Fornecedor de ingredientes e materiais.
+model Fornecedor {
+  id            String         @id @default(uuid()) @db.Uuid
+  codigo        String         @unique @db.VarChar(12) // FOR-xxxxxx (Decisão 4)
+  nome          String         @db.VarChar(160)
+  telefone      String?        @db.VarChar(20)
+  email         String?        @db.VarChar(160)
+  observacoes   String?        @db.Text
+  status        StatusCadastro @default(ATIVO)
+  criado_em     DateTime       @default(now()) @db.Timestamptz(3)
+  atualizado_em DateTime       @updatedAt @db.Timestamptz(3)
+
+  compras CompraIngrediente[]
+
+  @@index([nome])
+  @@map("fornecedor")
+}
+
+/// Categoria de ingrediente/material (ex.: Laticínios, Embalagens, Decoração).
+model CategoriaIngrediente {
+  id            String         @id @default(uuid()) @db.Uuid
+  nome          String         @unique @db.VarChar(80)
+  status        StatusCadastro @default(ATIVO)
+  criado_em     DateTime       @default(now()) @db.Timestamptz(3)
+  atualizado_em DateTime       @updatedAt @db.Timestamptz(3)
+
+  ingredientes Ingrediente[]
+
+  @@map("categoria_ingrediente")
+}
+
+/// Categoria de produto vendido (ex.: Bolos, Doces, Kits).
+model CategoriaProduto {
+  id            String         @id @default(uuid()) @db.Uuid
+  nome          String         @unique @db.VarChar(80)
+  status        StatusCadastro @default(ATIVO)
+  criado_em     DateTime       @default(now()) @db.Timestamptz(3)
+  atualizado_em DateTime       @updatedAt @db.Timestamptz(3)
+
+  produtos Produto[]
+
+  @@map("categoria_produto")
+}
+
+/// Unidade de medida (kg, g, L, ml, un, cx, pct, bdj...).
+model UnidadeMedida {
+  id            String   @id @default(uuid()) @db.Uuid
+  sigla         String   @unique @db.VarChar(10)
+  nome          String   @db.VarChar(40)
+  criado_em     DateTime @default(now()) @db.Timestamptz(3)
+  atualizado_em DateTime @updatedAt @db.Timestamptz(3)
+
+  conversoes_origem  ConversaoUnidade[] @relation("conversao_origem")
+  conversoes_destino ConversaoUnidade[] @relation("conversao_destino")
+  ingredientes_compra  Ingrediente[]    @relation("unidade_compra")
+  ingredientes_consumo Ingrediente[]    @relation("unidade_consumo")
+
+  @@map("unidade_medida")
+}
+
+/// Conversão configurável entre unidades (ex.: kg → g, fator 1000) — Seção 4.
+model ConversaoUnidade {
+  id                 String        @id @default(uuid()) @db.Uuid
+  id_unidade_origem  String        @db.Uuid
+  id_unidade_destino String        @db.Uuid
+  fator              Decimal       @db.Decimal(14, 6) // destino = origem × fator
+  criado_em          DateTime      @default(now()) @db.Timestamptz(3)
+  atualizado_em      DateTime      @updatedAt @db.Timestamptz(3)
+
+  unidade_origem  UnidadeMedida @relation("conversao_origem", fields: [id_unidade_origem], references: [id])
+  unidade_destino UnidadeMedida @relation("conversao_destino", fields: [id_unidade_destino], references: [id])
+
+  @@unique([id_unidade_origem, id_unidade_destino])
+  @@map("conversao_unidade")
+}
+
+// -----------------------------------------------------------------------------
+// INGREDIENTES, COMPRAS E ESTOQUE
+// -----------------------------------------------------------------------------
+
+/// Ingrediente ou material (Seção 2). Estoque sempre na unidade de consumo (Seção 6).
+/// saldo_atual e custo_medio_atual são caches atualizados na mesma transação
+/// de cada movimentação; a fonte da verdade é MovimentacaoEstoque.
+model Ingrediente {
+  id                       String         @id @default(uuid()) @db.Uuid
+  codigo                   String         @unique @db.VarChar(12) // ING-xxxxxx (Seção 3)
+  nome                     String         @db.VarChar(160)
+  id_categoria             String         @db.Uuid
+  id_unidade_compra        String         @db.Uuid
+  quantidade_por_embalagem Decimal        @db.Decimal(14, 4) // na unidade de consumo
+  id_unidade_consumo       String         @db.Uuid
+  estoque_minimo           Decimal        @default(0) @db.Decimal(14, 4)
+  saldo_atual              Decimal        @default(0) @db.Decimal(14, 4)
+  custo_medio_atual        Decimal        @default(0) @db.Decimal(14, 6)
+  status                   StatusCadastro @default(ATIVO)
+  criado_em                DateTime       @default(now()) @db.Timestamptz(3)
+  atualizado_em            DateTime       @updatedAt @db.Timestamptz(3)
+
+  categoria       CategoriaIngrediente @relation(fields: [id_categoria], references: [id])
+  unidade_compra  UnidadeMedida        @relation("unidade_compra", fields: [id_unidade_compra], references: [id])
+  unidade_consumo UnidadeMedida        @relation("unidade_consumo", fields: [id_unidade_consumo], references: [id])
+
+  compras         CompraIngrediente[]
+  historico_preco HistoricoPreco[]
+  movimentacoes   MovimentacaoEstoque[]
+  perdas          PerdaEstoque[]
+  itens_ficha     FichaTecnicaItem[]
+
+  @@index([nome])
+  @@index([id_categoria])
+  @@map("ingrediente")
+}
+
+/// Compra de ingrediente. Nunca é editada nem apagada (Seção 5).
+model CompraIngrediente {
+  id                    String   @id @default(uuid()) @db.Uuid
+  id_ingrediente        String   @db.Uuid
+  id_fornecedor         String?  @db.Uuid
+  data_compra           DateTime @db.Timestamptz(3)
+  quantidade_embalagens Decimal  @db.Decimal(14, 4)
+  valor_total           Decimal  @db.Decimal(12, 2)
+  quantidade_consumo    Decimal  @db.Decimal(14, 4) // calculada: embalagens × qtd por embalagem
+  custo_unitario        Decimal  @db.Decimal(14, 6) // calculado: valor_total ÷ quantidade_consumo
+  observacoes           String?  @db.Text
+  id_usuario            String   @db.Uuid
+  criado_em             DateTime @default(now()) @db.Timestamptz(3)
+  atualizado_em         DateTime @updatedAt @db.Timestamptz(3)
+
+  ingrediente Ingrediente      @relation(fields: [id_ingrediente], references: [id])
+  fornecedor  Fornecedor?      @relation(fields: [id_fornecedor], references: [id])
+  usuario     Usuario          @relation(fields: [id_usuario], references: [id])
+  historico   HistoricoPreco?
+
+  @@index([id_ingrediente, data_compra])
+  @@map("compra_ingrediente")
+}
+
+/// Evolução de preço por compra (Seção 5). Somente inclusão.
+model HistoricoPreco {
+  id                     String   @id @default(uuid()) @db.Uuid
+  id_ingrediente         String   @db.Uuid
+  id_compra              String   @unique @db.Uuid
+  data                   DateTime @db.Timestamptz(3)
+  custo_unitario         Decimal  @db.Decimal(14, 6)
+  custo_medio_resultante Decimal  @db.Decimal(14, 6)
+  criado_em              DateTime @default(now()) @db.Timestamptz(3)
+  atualizado_em          DateTime @updatedAt @db.Timestamptz(3)
+
+  ingrediente Ingrediente       @relation(fields: [id_ingrediente], references: [id])
+  compra      CompraIngrediente @relation(fields: [id_compra], references: [id])
+
+  @@index([id_ingrediente, data])
+  @@map("historico_preco")
+}
+
+/// Toda alteração de saldo (Seção 6). Somente inclusão.
+/// quantidade é positiva em entradas e negativa em saídas.
+model MovimentacaoEstoque {
+  id             String             @id @default(uuid()) @db.Uuid
+  id_ingrediente String             @db.Uuid
+  tipo           TipoMovimentacao
+  quantidade     Decimal            @db.Decimal(14, 4)
+  custo_unitario Decimal            @db.Decimal(14, 6) // custo no momento (base do custo congelado)
+  saldo_apos     Decimal            @db.Decimal(14, 4)
+  origem_tipo    OrigemMovimentacao
+  origem_id      String?            @db.Uuid // id da compra, pedido, perda...
+  data           DateTime           @default(now()) @db.Timestamptz(3)
+  observacoes    String?            @db.Text
+  id_usuario     String             @db.Uuid
+  criado_em      DateTime           @default(now()) @db.Timestamptz(3)
+  atualizado_em  DateTime           @updatedAt @db.Timestamptz(3)
+
+  ingrediente Ingrediente   @relation(fields: [id_ingrediente], references: [id])
+  usuario     Usuario       @relation(fields: [id_usuario], references: [id])
+  perda       PerdaEstoque?
+
+  @@index([id_ingrediente, data])
+  @@index([origem_tipo, origem_id])
+  @@map("movimentacao_estoque")
+}
+
+/// Perda de ingrediente ou material (Seção 7).
+model PerdaEstoque {
+  id              String   @id @default(uuid()) @db.Uuid
+  id_ingrediente  String   @db.Uuid
+  quantidade      Decimal  @db.Decimal(14, 4)
+  motivo          String   @db.VarChar(300)
+  data            DateTime @db.Timestamptz(3)
+  id_usuario      String   @db.Uuid
+  custo_perda     Decimal  @db.Decimal(12, 2) // quantidade × custo médio do momento
+  id_movimentacao String   @unique @db.Uuid
+  criado_em       DateTime @default(now()) @db.Timestamptz(3)
+  atualizado_em   DateTime @updatedAt @db.Timestamptz(3)
+
+  ingrediente  Ingrediente         @relation(fields: [id_ingrediente], references: [id])
+  usuario      Usuario             @relation(fields: [id_usuario], references: [id])
+  movimentacao MovimentacaoEstoque @relation(fields: [id_movimentacao], references: [id])
+
+  @@index([id_ingrediente, data])
+  @@map("perda_estoque")
+}
+
+// -----------------------------------------------------------------------------
+// PRODUTOS E FICHAS TÉCNICAS
+// -----------------------------------------------------------------------------
+
+/// Produto vendido (Seção 8). O preço fica na variação (Decisão 3).
+model Produto {
+  id            String         @id @default(uuid()) @db.Uuid
+  codigo        String         @unique @db.VarChar(12) // PRO-xxxxxx (Seção 3)
+  nome          String         @db.VarChar(160)
+  id_categoria  String         @db.Uuid
+  descricao     String?        @db.Text
+  unidade_venda String         @db.VarChar(20) // ex.: "unidade", "kg", "cento"
+  status        StatusCadastro @default(ATIVO)
+  criado_em     DateTime       @default(now()) @db.Timestamptz(3)
+  atualizado_em DateTime       @updatedAt @db.Timestamptz(3)
+
+  categoria CategoriaProduto  @relation(fields: [id_categoria], references: [id])
+  variacoes ProdutoVariacao[]
+
+  @@index([nome])
+  @@map("produto")
+}
+
+/// Variação do produto, com preço e ficha técnica próprios (Seção 9).
+/// Todo produto tem ao menos uma ("Padrão") — Decisão 3.
+model ProdutoVariacao {
+  id            String         @id @default(uuid()) @db.Uuid
+  id_produto    String         @db.Uuid
+  nome          String         @db.VarChar(80)
+  preco_venda   Decimal        @db.Decimal(12, 2)
+  status        StatusCadastro @default(ATIVO)
+  criado_em     DateTime       @default(now()) @db.Timestamptz(3)
+  atualizado_em DateTime       @updatedAt @db.Timestamptz(3)
+
+  produto         Produto         @relation(fields: [id_produto], references: [id])
+  fichas          FichaTecnica[]
+  itens_orcamento OrcamentoItem[]
+  itens_pedido    PedidoItem[]
+
+  @@unique([id_produto, nome])
+  @@map("produto_variacao")
+}
+
+/// Ficha técnica de uma variação (Seção 10). Apenas uma ativa por variação
+/// (índice parcial em prisma/sql/protecoes.sql).
+model FichaTecnica {
+  id            String   @id @default(uuid()) @db.Uuid
+  id_variacao   String   @db.Uuid
+  rendimento    Decimal  @default(1) @db.Decimal(14, 4) // quantas unidades a receita rende
+  observacoes   String?  @db.Text
+  ativa         Boolean  @default(true)
+  criado_em     DateTime @default(now()) @db.Timestamptz(3)
+  atualizado_em DateTime @updatedAt @db.Timestamptz(3)
+
+  variacao ProdutoVariacao    @relation(fields: [id_variacao], references: [id])
+  itens    FichaTecnicaItem[]
+
+  @@index([id_variacao])
+  @@map("ficha_tecnica")
+}
+
+/// Ingrediente e quantidade (na unidade de consumo) de uma ficha técnica.
+model FichaTecnicaItem {
+  id             String   @id @default(uuid()) @db.Uuid
+  id_ficha       String   @db.Uuid
+  id_ingrediente String   @db.Uuid
+  quantidade     Decimal  @db.Decimal(14, 4)
+  criado_em      DateTime @default(now()) @db.Timestamptz(3)
+  atualizado_em  DateTime @updatedAt @db.Timestamptz(3)
+
+  ficha       FichaTecnica @relation(fields: [id_ficha], references: [id])
+  ingrediente Ingrediente  @relation(fields: [id_ingrediente], references: [id])
+
+  @@unique([id_ficha, id_ingrediente])
+  @@map("ficha_tecnica_item")
+}
+
+// -----------------------------------------------------------------------------
+// ORÇAMENTOS
+// -----------------------------------------------------------------------------
+
+/// Orçamento (Seções 13 a 19). Não baixa estoque.
+model Orcamento {
+  id                  String          @id @default(uuid()) @db.Uuid
+  numero              String          @unique @db.VarChar(12) // ORC-000125
+  id_cliente          String          @db.Uuid
+  data_criacao        DateTime        @default(now()) @db.Timestamptz(3)
+  data_validade       DateTime        @db.Timestamptz(3)
+  status              StatusOrcamento @default(AGUARDANDO_APROVACAO)
+  subtotal            Decimal         @db.Decimal(12, 2)
+  desconto_tipo       TipoDesconto?
+  desconto_valor      Decimal         @default(0) @db.Decimal(12, 2)
+  entrega_data        DateTime?       @db.Date
+  entrega_horario     String?         @db.VarChar(5) // HH:MM
+  entrega_endereco    String?         @db.VarChar(300)
+  entrega_valor       Decimal         @default(0) @db.Decimal(12, 2)
+  entrega_observacoes String?         @db.Text
+  total               Decimal         @db.Decimal(12, 2)
+  forma_pagamento     FormaPagamento?
+  observacoes         String?         @db.Text
+  id_orcamento_origem String?         @db.Uuid // reutilização (Seção 19)
+  id_usuario          String          @db.Uuid
+  criado_em           DateTime        @default(now()) @db.Timestamptz(3)
+  atualizado_em       DateTime        @updatedAt @db.Timestamptz(3)
+
+  cliente           Cliente                         @relation(fields: [id_cliente], references: [id])
+  usuario           Usuario                         @relation(fields: [id_usuario], references: [id])
+  orcamento_origem  Orcamento?                      @relation("reutilizacao", fields: [id_orcamento_origem], references: [id])
+  reutilizacoes     Orcamento[]                     @relation("reutilizacao")
+  itens             OrcamentoItem[]
+  auditoria         AuditoriaCancelamentoOrcamento?
+  pedido            Pedido?
+
+  @@index([status, data_validade])
+  @@index([id_cliente])
+  @@map("orcamento")
+}
+
+/// Item do orçamento. O preço é o da variação no momento da criação.
+model OrcamentoItem {
+  id                     String   @id @default(uuid()) @db.Uuid
+  id_orcamento           String   @db.Uuid
+  id_variacao            String   @db.Uuid
+  quantidade             Decimal  @db.Decimal(14, 4)
+  preco_unitario         Decimal  @db.Decimal(12, 2)
+  valor_personalizacoes  Decimal  @default(0) @db.Decimal(12, 2)
+  total_item             Decimal  @db.Decimal(12, 2)
+  criado_em              DateTime @default(now()) @db.Timestamptz(3)
+  atualizado_em          DateTime @updatedAt @db.Timestamptz(3)
+
+  orcamento        Orcamento                     @relation(fields: [id_orcamento], references: [id])
+  variacao         ProdutoVariacao               @relation(fields: [id_variacao], references: [id])
+  personalizacoes  OrcamentoItemPersonalizacao[]
+
+  @@index([id_orcamento])
+  @@map("orcamento_item")
+}
+
+/// Personalização de um item do orçamento (Seção 20 + Decisão 7).
+model OrcamentoItemPersonalizacao {
+  id              String             @id @default(uuid()) @db.Uuid
+  id_item         String             @db.Uuid
+  tipo            TipoPersonalizacao
+  descricao       String             @db.VarChar(300)
+  valor_adicional Decimal            @default(0) @db.Decimal(12, 2)
+  criado_em       DateTime           @default(now()) @db.Timestamptz(3)
+  atualizado_em   DateTime           @updatedAt @db.Timestamptz(3)
+
+  item OrcamentoItem @relation(fields: [id_item], references: [id])
+
+  @@index([id_item])
+  @@map("orcamento_item_personalizacao")
+}
+
+/// Auditoria de cancelamento (Seção 17). UPDATE e DELETE bloqueados por trigger.
+model AuditoriaCancelamentoOrcamento {
+  id                     String   @id @default(uuid()) @db.Uuid
+  id_orcamento           String   @unique @db.Uuid
+  numero_orcamento       String   @db.VarChar(12)
+  id_cliente             String   @db.Uuid
+  data_cancelamento      DateTime @default(now()) @db.Timestamptz(3)
+  id_usuario             String   @db.Uuid
+  motivo_cancelamento    String   @db.VarChar(500)
+  valor_total            Decimal  @db.Decimal(12, 2)
+  data_criacao_orcamento DateTime @db.Timestamptz(3)
+  data_validade          DateTime @db.Timestamptz(3)
+
+  orcamento Orcamento @relation(fields: [id_orcamento], references: [id])
+  usuario   Usuario   @relation(fields: [id_usuario], references: [id])
+
+  @@map("auditoria_cancelamento_orcamento")
+}
+
+// -----------------------------------------------------------------------------
+// PEDIDOS E FINANCEIRO
+// -----------------------------------------------------------------------------
+
+/// Pedido gerado pela aprovação do orçamento (Seções 15, 24 a 30).
+/// Os campos *_congelado(a) são gravados ao FINALIZAR e nunca mais mudam (Seção 28).
+model Pedido {
+  id                    String          @id @default(uuid()) @db.Uuid
+  numero                String          @unique @db.VarChar(12) // PED-000087
+  id_orcamento          String          @unique @db.Uuid
+  id_cliente            String          @db.Uuid
+  status                StatusPedido    @default(AGUARDANDO_PRODUCAO)
+  subtotal              Decimal         @db.Decimal(12, 2)
+  desconto_tipo         TipoDesconto?
+  desconto_valor        Decimal         @default(0) @db.Decimal(12, 2)
+  entrega_data          DateTime?       @db.Date
+  entrega_horario       String?         @db.VarChar(5)
+  entrega_endereco      String?         @db.VarChar(300)
+  entrega_valor         Decimal         @default(0) @db.Decimal(12, 2)
+  entrega_observacoes   String?         @db.Text
+  total                 Decimal         @db.Decimal(12, 2)
+  status_pagamento      StatusPagamento @default(PENDENTE)
+  observacoes           String?         @db.Text
+  data_inicio_producao  DateTime?       @db.Timestamptz(3)
+  data_finalizacao      DateTime?       @db.Timestamptz(3)
+  custo_total_congelado Decimal?        @db.Decimal(12, 2)
+  lucro_congelado       Decimal?        @db.Decimal(12, 2)
+  margem_congelada      Decimal?        @db.Decimal(7, 2) // percentual
+  criado_em             DateTime        @default(now()) @db.Timestamptz(3)
+  atualizado_em         DateTime        @updatedAt @db.Timestamptz(3)
+
+  orcamento   Orcamento     @relation(fields: [id_orcamento], references: [id])
+  cliente     Cliente       @relation(fields: [id_cliente], references: [id])
+  itens       PedidoItem[]
+  pagamentos  Pagamento[]
+  transportes Transporte[]
+  custos      CustoPedido[]
+
+  @@index([entrega_data, entrega_horario])
+  @@index([status])
+  @@index([id_cliente])
+  @@map("pedido")
+}
+
+/// Item do pedido, copiado do orçamento na aprovação.
+model PedidoItem {
+  id                       String   @id @default(uuid()) @db.Uuid
+  id_pedido                String   @db.Uuid
+  id_variacao              String   @db.Uuid
+  quantidade               Decimal  @db.Decimal(14, 4)
+  preco_unitario           Decimal  @db.Decimal(12, 2)
+  valor_personalizacoes    Decimal  @default(0) @db.Decimal(12, 2)
+  total_item               Decimal  @db.Decimal(12, 2)
+  custo_unitario_congelado Decimal? @db.Decimal(14, 6)
+  criado_em                DateTime @default(now()) @db.Timestamptz(3)
+  atualizado_em            DateTime @updatedAt @db.Timestamptz(3)
+
+  pedido          Pedido                     @relation(fields: [id_pedido], references: [id])
+  variacao        ProdutoVariacao            @relation(fields: [id_variacao], references: [id])
+  personalizacoes PedidoItemPersonalizacao[]
+
+  @@index([id_pedido])
+  @@index([id_variacao])
+  @@map("pedido_item")
+}
+
+/// Personalização de um item do pedido (copiada do orçamento).
+model PedidoItemPersonalizacao {
+  id              String             @id @default(uuid()) @db.Uuid
+  id_item         String             @db.Uuid
+  tipo            TipoPersonalizacao
+  descricao       String             @db.VarChar(300)
+  valor_adicional Decimal            @default(0) @db.Decimal(12, 2)
+  criado_em       DateTime           @default(now()) @db.Timestamptz(3)
+  atualizado_em   DateTime           @updatedAt @db.Timestamptz(3)
+
+  item PedidoItem @relation(fields: [id_item], references: [id])
+
+  @@index([id_item])
+  @@map("pedido_item_personalizacao")
+}
+
+/// Pagamento de um pedido (Seção 32). Um pedido pode ter vários (parcelas, sinal).
+model Pagamento {
+  id             String          @id @default(uuid()) @db.Uuid
+  id_pedido      String          @db.Uuid
+  forma          FormaPagamento
+  valor          Decimal         @db.Decimal(12, 2)
+  taxa           Decimal         @default(0) @db.Decimal(12, 2) // taxa da maquininha, etc.
+  data_pagamento DateTime        @db.Timestamptz(3)
+  status         StatusPagamento @default(PAGO)
+  observacoes    String?         @db.Text
+  criado_em      DateTime        @default(now()) @db.Timestamptz(3)
+  atualizado_em  DateTime        @updatedAt @db.Timestamptz(3)
+
+  pedido Pedido @relation(fields: [id_pedido], references: [id])
+
+  @@index([id_pedido])
+  @@map("pagamento")
+}
+
+/// Custo de transporte associado ao pedido (Seção 23).
+model Transporte {
+  id            String         @id @default(uuid()) @db.Uuid
+  id_pedido     String         @db.Uuid
+  tipo          TipoTransporte
+  valor         Decimal        @db.Decimal(12, 2)
+  data          DateTime       @db.Timestamptz(3)
+  observacoes   String?        @db.Text
+  criado_em     DateTime       @default(now()) @db.Timestamptz(3)
+  atualizado_em DateTime       @updatedAt @db.Timestamptz(3)
+
+  pedido Pedido @relation(fields: [id_pedido], references: [id])
+
+  @@index([id_pedido])
+  @@map("transporte")
+}
+
+/// Linha de custo do pedido (Seção 27). Gravada ao finalizar; base do lucro congelado.
+model CustoPedido {
+  id            String          @id @default(uuid()) @db.Uuid
+  id_pedido     String          @db.Uuid
+  tipo          TipoCustoPedido
+  descricao     String          @db.VarChar(300)
+  valor         Decimal         @db.Decimal(12, 2)
+  origem_tipo   String?         @db.VarChar(40)
+  origem_id     String?         @db.Uuid
+  criado_em     DateTime        @default(now()) @db.Timestamptz(3)
+  atualizado_em DateTime        @updatedAt @db.Timestamptz(3)
+
+  pedido Pedido @relation(fields: [id_pedido], references: [id])
+
+  @@index([id_pedido])
+  @@map("custo_pedido")
+}

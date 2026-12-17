@@ -1,0 +1,160 @@
+# Sistema da Confeitaria
+
+Gestão de ingredientes, estoque, custos, orçamentos, pedidos, entregas, pagamentos e lucro.
+
+- **Backend:** NestJS + Prisma + PostgreSQL (Neon), hospedado no Render
+- **Frontend:** React (a partir da Fase 1, etapa 1.3), hospedado na Vercel
+- **Arquitetura e modelo de dados:** ver `docs/ARQUITETURA.md`
+
+---
+
+## Estado atual: Etapa 1.1 — Banco de dados, códigos e login
+
+| Entregue nesta etapa | Onde está |
+| --- | --- |
+| Modelo de dados completo (26 tabelas) | `apps/api/prisma/schema.prisma` |
+| Proteções no banco (triggers, CHECKs, sequências) | `apps/api/prisma/sql/protecoes.sql` |
+| Dados iniciais (unidades, conversões, administrador) | `apps/api/prisma/seed.ts` |
+| Gerador de códigos aleatórios ING / PRO / CLI / FOR | `apps/api/src/comum/codigos/` |
+| Tratamento centralizado de erros, em português | `apps/api/src/comum/erros/` |
+| Login com JWT, perfis de acesso, limite de tentativas | `apps/api/src/modulos/auth/` |
+| Cadastro de usuários | `apps/api/src/modulos/usuarios/` |
+| Verificação de saúde (API + banco) | `apps/api/src/comum/saude/` |
+| 46 testes automatizados | arquivos `*.spec.ts` |
+
+Próxima etapa (1.2): cadastros de categorias, fornecedores, clientes, ingredientes, produtos e variações.
+
+---
+
+## 1. O que instalar no seu computador
+
+1. **Node.js 20 ou mais novo** — https://nodejs.org (versão LTS). Confira com `node -v`.
+2. **Git** — https://git-scm.com
+3. Um editor de código, por exemplo o **VS Code**.
+
+## 2. Criar o banco no Neon
+
+1. Crie uma conta em https://neon.tech (plano Free).
+2. Crie um projeto chamado `confeitaria`, na região mais próxima de você.
+3. No painel, clique em **Connect** e copie duas strings de conexão:
+   - a **pooled** (tem `-pooler` no endereço) → vai em `DATABASE_URL`;
+   - a **direct** (sem `-pooler`) → vai em `DIRECT_URL`.
+
+> Dica: crie também uma *branch* `teste` no Neon para fazer testes sem mexer nos dados reais.
+
+## 3. Configurar e instalar
+
+```bash
+cd confeitaria
+cp apps/api/.env.example apps/api/.env      # no Windows: copy apps\api\.env.example apps\api\.env
+```
+
+Abra `apps/api/.env` e preencha `DATABASE_URL`, `DIRECT_URL`, `JWT_SEGREDO`, `ADMIN_EMAIL` e `ADMIN_SENHA`.
+Para gerar o `JWT_SEGREDO`:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+```
+
+Depois instale as dependências (na pasta raiz `confeitaria`):
+
+```bash
+npm install
+```
+
+## 4. Criar as tabelas no banco
+
+Dentro de `apps/api`:
+
+As migrações já vêm prontas em `prisma/migrations/`: a primeira cria as 26 tabelas e a segunda aplica as proteções (triggers, CHECKs e sequências).
+
+```bash
+cd apps/api
+
+# 4.1 Cria as tabelas e aplica as proteções
+npx prisma migrate deploy
+
+# 4.2 Cria unidades de medida, conversões e o administrador
+npm run prisma:seed
+```
+
+Resultado esperado: "2 migrations applied" e "Seed concluído".
+
+Para ver as tabelas e os dados num painel visual: `npx prisma studio`.
+
+## 5. Rodar os testes automatizados
+
+```bash
+cd apps/api
+npm test
+```
+
+Resultado esperado: **46 testes passando**, em 6 arquivos. Os testes não usam o banco real.
+
+## 6. Rodar a API e testar pelo navegador
+
+```bash
+cd apps/api
+npm run start:dev
+```
+
+Abra **http://localhost:3000/docs**. É a tela do Swagger, onde dá para chamar cada rota.
+
+### Roteiro de teste manual da etapa 1.1
+
+Marque cada item conforme testar:
+
+- [ ] `GET /saude` responde `"status": "ok"` e `"banco": "ok"`.
+- [ ] `POST /auth/login` com senha errada responde **401** e "E-mail ou senha incorretos."
+- [ ] Seis tentativas de login seguidas em menos de 1 minuto: a sexta responde **429**.
+- [ ] `POST /auth/login` com o e-mail e a senha do `.env` devolve um `token`.
+- [ ] Clique em **Authorize** (cadeado), cole o token e confirme.
+- [ ] `GET /auth/eu` mostra o administrador.
+- [ ] `POST /usuarios` cria um usuário com perfil `PRODUCAO`.
+- [ ] Repetir o mesmo e-mail responde **409** "Já existe um usuário com este e-mail."
+- [ ] Senha `123` responde **400** com a regra da senha.
+- [ ] Entre com o usuário `PRODUCAO` e chame `GET /usuarios`: responde **403**.
+- [ ] Como administrador, `PATCH /usuarios/{id do admin}` com `{"status":"INATIVO"}` responde **422** "Não é possível remover o último administrador ativo."
+- [ ] `PUT /usuarios/eu/senha` troca a senha; o login passa a funcionar só com a nova.
+- [ ] No `npx prisma studio`, as tabelas `unidade_medida` (10 linhas) e `conversao_unidade` (2 linhas) estão preenchidas.
+
+Se algo falhar, copie a mensagem de erro do terminal ou do Swagger e envie.
+
+---
+
+## 7. Publicar a API (Neon + GitHub + Render)
+
+1. **Neon:** crie o projeto na região **AWS US East (N. Virginia)**, a mesma do Render, e copie as strings *pooled* e *direct*.
+2. **GitHub:** crie um repositório **privado** vazio e envie este código para ele.
+3. **Render:** em https://dashboard.render.com, clique em **New → Blueprint**, conecte o GitHub e escolha o repositório. O Render lê o `render.yaml` e pede:
+   - `DATABASE_URL` e `DIRECT_URL`: as duas strings do Neon;
+   - `ADMIN_EMAIL` e `ADMIN_SENHA`: o login do administrador;
+   - `FRONTEND_URL`: por enquanto `http://localhost:5173` (troca quando o frontend for publicado).
+4. Clique em **Apply**. O primeiro build leva de 3 a 6 minutos e já cria as tabelas, as proteções e o administrador.
+5. Teste em `https://<nome-do-servico>.onrender.com/saude` e `.../docs`.
+
+No plano gratuito, a API dorme após 15 minutos sem uso; o primeiro acesso depois disso leva cerca de 1 minuto.
+A cada envio de código para o GitHub, o Render publica a versão nova sozinho.
+
+---
+
+## Padrão do código
+
+- Toda função, classe e regra tem comentário JSDoc em português: o que faz, qual regra de negócio implementa, parâmetros, retorno, erros e exemplo quando o cálculo não é óbvio.
+- Cada módulo segue a mesma divisão: `controller` (HTTP) → `service` (regras) → banco via Prisma.
+- Erros de negócio usam as classes de `src/comum/erros/erros.ts`; a API sempre responde no formato:
+
+```json
+{ "statusCode": 422, "erro": "ErroRegraNegocio", "mensagem": "...", "caminho": "/...", "data": "..." }
+```
+
+## Comandos úteis
+
+| Comando (em `apps/api`) | O que faz |
+| --- | --- |
+| `npm run start:dev` | Sobe a API e recarrega ao salvar |
+| `npm test` | Roda os testes automatizados |
+| `npm run test:watch` | Roda os testes a cada alteração |
+| `npx prisma studio` | Abre o painel visual do banco |
+| `npx prisma migrate dev` | Aplica migrações pendentes |
+| `npm run prisma:seed` | Recria dados iniciais que faltarem |
