@@ -8,7 +8,38 @@ Gestão de ingredientes, estoque, custos, orçamentos, pedidos, entregas, pagame
 
 ---
 
-## Estado atual: Fase 2 — Compras, estoque, histórico de preços e perdas
+## Estado atual: Fase 4 — Orçamentos e PDF para WhatsApp
+
+| Entregue | Onde |
+| --- | --- |
+| Orçamento com cliente, produtos, quantidades, personalizações com valor, desconto (% ou R$), entrega, pagamento e observações | Tela **Orçamentos** · `POST /orcamentos` |
+| Número ORC-000001 em sequência; preço de cada item vem do cadastro e fica gravado | `orcamentos.service.ts` |
+| Validade com data e hora; VENCIDO automático, sem botão manual (Seção 14) | `situacaoDoOrcamento` |
+| Aprovar → cria o pedido PED-000001 com os mesmos itens (não baixa estoque) | Detalhe → **Aprovar** |
+| Cancelar com motivo → auditoria que o banco não deixa alterar nem apagar | Detalhe → **Cancelar** |
+| Reutilizar vencido: escolhe os itens, novo número e validade, **preços de hoje** | Detalhe → **Reutilizar** |
+| PDF a partir do modelo `apps/web/src/pdf/modelo-orcamento.html` (troque pelo modelo da confeitaria mantendo os `{{campos}}`) | Detalhe → **Gerar PDF** |
+| Envio no WhatsApp: no celular anexa o PDF direto; no computador baixa o PDF e abre a conversa do cliente com a mensagem pronta | **Enviar no WhatsApp** |
+| 135 testes automatizados (116 API, 19 telas) | |
+
+**Garantias testadas:** 10 cliques simultâneos em "Aprovar" geram um único pedido; orçamento vencido, aprovado ou cancelado não pode ser aprovado nem cancelado de novo; desconto acima de 100% ou acima do valor dos produtos é recusado.
+
+### Roteiro de teste manual da Fase 4
+
+- [ ] **Orçamentos → Novo orçamento**: escolher cliente, 2 produtos, uma personalização com valor (ex.: Topper + R$ 15), desconto de 10%, entrega de R$ 20. O total ao lado confere com a conta.
+- [ ] Criar: aparece o número ORC-… e o orçamento abre.
+- [ ] **Gerar PDF** → **Ver**: o PDF tem logo, cliente, itens, personalização, desconto, entrega e total certos.
+- [ ] No celular, **Enviar no WhatsApp**: escolher o WhatsApp e o contato; o PDF vai anexado.
+- [ ] No computador, **Enviar no WhatsApp**: o PDF é baixado e a conversa do cliente abre; anexar o arquivo e enviar.
+- [ ] **Editar** o orçamento e trocar a quantidade: o total é recalculado.
+- [ ] **Aprovar**: o orçamento vai para a aba "Aprovados" com o número do pedido PED-….
+- [ ] Criar outro e **Cancelar** com motivo: vai para "Cancelados" e mostra motivo, data e quem cancelou.
+- [ ] Criar um com validade para daqui a poucos minutos; depois do horário, ele aparece em "Vencidos" sozinho, sem botão de aprovar.
+- [ ] Mudar o preço de um produto em **Produtos** e **Reutilizar** o vencido: o novo orçamento usa o preço novo; o antigo continua em "Vencidos", ligado ao novo.
+
+---
+
+## Fase 2 — Compras, estoque, histórico de preços e perdas
 
 | Entregue | Onde |
 | --- | --- |

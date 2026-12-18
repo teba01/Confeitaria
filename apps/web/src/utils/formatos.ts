@@ -99,3 +99,44 @@ export const NOME_PERFIL: Record<string, string> = {
   PRODUCAO: 'Produção',
   ENTREGA: 'Entrega',
 };
+
+const DATA_HORA = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+
+/**
+ * Data e hora no padrão brasileiro.
+ * @example dataHora('2026-12-25T02:59:00Z') // => '24/12/2026, 23:59' (horário de Brasília)
+ */
+export function dataHora(valor: string | Date): string {
+  return DATA_HORA.format(new Date(valor));
+}
+
+/**
+ * Data "de calendário" (sem hora), como a data de entrega.
+ * Lê só o AAAA-MM-DD, para o fuso horário não mudar o dia.
+ * @example dataDoDia('2026-12-24T00:00:00.000Z') // => '24/12/2026'
+ */
+export function dataDoDia(valor: string): string {
+  const [ano, mes, dia] = valor.slice(0, 10).split('-');
+  return `${dia}/${mes}/${ano}`;
+}
+
+/** Nomes legíveis para as escolhas do orçamento. */
+export const NOME_PERSONALIZACAO: Record<string, string> = {
+  RECHEIO: 'Recheio',
+  PESO: 'Peso',
+  TEMA: 'Tema',
+  COR: 'Cor',
+  DECORACAO: 'Decoração',
+  TOPPER: 'Topper',
+  MENSAGEM: 'Mensagem',
+  OBSERVACAO: 'Observação',
+};
+
+export const NOME_PAGAMENTO: Record<string, string> = {
+  PIX: 'Pix',
+  DINHEIRO: 'Dinheiro',
+  DEBITO: 'Cartão de débito',
+  CREDITO: 'Cartão de crédito',
+  TRANSFERENCIA: 'Transferência',
+  OUTROS: 'Outros',
+};

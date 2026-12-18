@@ -166,3 +166,76 @@ export interface Movimentacao {
   ingrediente: { nome: string; unidade_consumo: { sigla: string } };
   usuario: { nome: string };
 }
+
+// ---------------------------------------------------------------------------
+// Fase 4 — orçamentos
+// ---------------------------------------------------------------------------
+
+/** Situação mostrada: VENCIDO é calculado pela validade (não é gravado). */
+export type SituacaoOrcamento = 'AGUARDANDO_APROVACAO' | 'VENCIDO' | 'APROVADO' | 'CANCELADO';
+export type TipoPersonalizacao = 'RECHEIO' | 'PESO' | 'TEMA' | 'COR' | 'DECORACAO' | 'TOPPER' | 'MENSAGEM' | 'OBSERVACAO';
+export type FormaPagamento = 'PIX' | 'DINHEIRO' | 'DEBITO' | 'CREDITO' | 'TRANSFERENCIA' | 'OUTROS';
+export type TipoDesconto = 'PERCENTUAL' | 'VALOR';
+
+export interface PersonalizacaoOrcamento {
+  id: string;
+  tipo: TipoPersonalizacao;
+  descricao: string;
+  valor_adicional: string;
+}
+
+export interface ItemOrcamento {
+  id: string;
+  quantidade: string;
+  preco_unitario: string;
+  valor_personalizacoes: string;
+  total_item: string;
+  variacao: {
+    id: string;
+    nome: string;
+    status: Status;
+    produto: { id: string; codigo: string; nome: string; unidade_venda: string; status: Status };
+  };
+  personalizacoes: PersonalizacaoOrcamento[];
+}
+
+/** Linha da lista de orçamentos. */
+export interface OrcamentoResumo {
+  id: string;
+  numero: string;
+  data_criacao: string;
+  data_validade: string;
+  situacao: SituacaoOrcamento;
+  total: string;
+  cliente: { id: string; nome: string; whatsapp: string | null; telefone: string | null };
+  pedido: { id: string; numero: string } | null;
+  _count: { itens: number };
+}
+
+/** Orçamento completo (tela de detalhe e PDF). */
+export interface Orcamento {
+  id: string;
+  numero: string;
+  situacao: SituacaoOrcamento;
+  data_criacao: string;
+  data_validade: string;
+  subtotal: string;
+  desconto_tipo: TipoDesconto | null;
+  desconto_valor: string;
+  desconto_calculado: string;
+  entrega_data: string | null;
+  entrega_horario: string | null;
+  entrega_endereco: string | null;
+  entrega_valor: string;
+  entrega_observacoes: string | null;
+  total: string;
+  forma_pagamento: FormaPagamento | null;
+  observacoes: string | null;
+  cliente: Cliente;
+  usuario: { nome: string };
+  itens: ItemOrcamento[];
+  auditoria: { motivo_cancelamento: string; data_cancelamento: string; usuario: { nome: string } } | null;
+  pedido: { id: string; numero: string; status: string } | null;
+  orcamento_origem: { id: string; numero: string } | null;
+  reutilizacoes: { id: string; numero: string }[];
+}

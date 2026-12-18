@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { montarErro, montarQuery } from '../api/cliente-http';
-import { custo, dataParaApi, hojeParaCampo, lerNumero, moeda, paraCampo, quantidade, telefone } from './formatos';
+import { custo, dataDoDia, dataParaApi, hojeParaCampo, lerNumero, moeda, paraCampo, quantidade, telefone } from './formatos';
 
 /** Testes da formatação e da comunicação com a API (sem rede). */
 describe('formatos', () => {
@@ -70,5 +70,11 @@ describe('cliente da API', () => {
       '?busca=ana%20maria&pagina=2&inativos=false',
     );
     expect(montarQuery({})).toBe('');
+  });
+});
+
+describe('dataDoDia', () => {
+  it('não muda o dia por causa do fuso', () => {
+    expect(dataDoDia('2026-12-24T00:00:00.000Z')).toBe('24/12/2026');
   });
 });

@@ -6,6 +6,7 @@ import { Categorias } from './paginas/Categorias';
 import { Clientes } from './paginas/Clientes';
 import { Compras } from './paginas/Compras';
 import { Estoque } from './paginas/Estoque';
+import { Orcamentos } from './paginas/Orcamentos';
 import { Fornecedores } from './paginas/Fornecedores';
 import { Inicio } from './paginas/Inicio';
 import { Ingredientes } from './paginas/Ingredientes';
@@ -36,6 +37,7 @@ export function App() {
         {usuario ? (
           <Route element={<Layout />}>
             <Route index element={<Inicio />} />
+            <Route path="orcamentos" element={<Orcamentos />} />
             <Route path="produtos" element={<Produtos />} />
             <Route path="clientes" element={<Clientes />} />
             <Route path="ingredientes" element={<Ingredientes />} />

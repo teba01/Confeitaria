@@ -290,11 +290,14 @@ export function Painel({
   titulo,
   aoFechar,
   children,
+  largo = false,
 }: {
   aberto: boolean;
   titulo: string;
   aoFechar: () => void;
   children: ReactNode;
+  /** Painel mais largo, para formulários grandes (ex.: orçamento). */
+  largo?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -315,7 +318,7 @@ export function Painel({
         role="dialog"
         aria-modal="true"
         aria-label={titulo}
-        className="relative flex h-full w-full flex-col bg-fundo shadow-2xl sm:max-w-lg"
+        className={`relative flex h-full w-full flex-col bg-fundo shadow-2xl ${largo ? 'sm:max-w-3xl' : 'sm:max-w-lg'}`}
       >
         <div className="flex items-center justify-between border-b border-linha bg-superficie px-6 py-4">
           <h2 className="font-titulo text-xl font-bold">{titulo}</h2>

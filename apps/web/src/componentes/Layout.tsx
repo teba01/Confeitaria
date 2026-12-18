@@ -1,6 +1,7 @@
 import {
   Boxes,
   CakeSlice,
+  FileText,
   Carrot,
   Contact,
   House,
@@ -32,6 +33,7 @@ const GRUPOS: Array<{ titulo?: string; itens: ItemMenu[] }> = [
   {
     titulo: 'Vendas',
     itens: [
+      { caminho: '/orcamentos', rotulo: 'Orçamentos', icone: <FileText className="size-5" />, somenteAdmin: true },
       { caminho: '/produtos', rotulo: 'Produtos', icone: <CakeSlice className="size-5" /> },
       { caminho: '/clientes', rotulo: 'Clientes', icone: <Contact className="size-5" /> },
     ],
