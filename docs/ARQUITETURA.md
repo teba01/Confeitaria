@@ -46,3 +46,19 @@ Segredos (conexão do banco, chave JWT, senha do administrador) ficam só nas va
 | 4.x | Orçamentos, validade, aprovação, cancelamento, auditoria, reutilização, PDF |
 | 5.x | Pedidos, produção, baixa de estoque, entrega, transporte, pagamentos |
 | 6.x | Custos, lucro, margem, dashboard, alertas, relatórios |
+
+## Decisões tomadas durante o desenvolvimento
+
+Casos que o pedido original não definia. Cada uma pode ser revista.
+
+| Tema | Decisão | Por quê |
+| --- | --- | --- |
+| Personalização com valor | Cobrada uma vez por item (não multiplicada pela quantidade) | Topper/vela costuma ser um por bolo. *Aguardando confirmação.* |
+| PDF do orçamento | Gerado no navegador a partir de `apps/web/src/pdf/modelo-orcamento.html` | O plano gratuito do Render não comporta um Chrome no servidor |
+| Ficha técnica | Uma por tamanho/sabor, com rendimento; salvar cria versão nova | Docinhos têm receita que rende dezenas; histórico da receita |
+| Lucro e margem | Só o administrador vê; produção vê receita e custo | Informação sensível do negócio |
+| Item sem ficha na produção | A produção segue, com aviso; o item não baixa estoque nem gera custo | Não travar a confeitaria enquanto as fichas são cadastradas |
+| Retirada no local | Atalho PRONTO → ENTREGUE ("Cliente retirou") | Nem todo pedido passa por "saiu para entrega" |
+| Permissões do pedido | Produção: começar e marcar pronto. Entrega: saída e entrega. Administrador: tudo, inclusive pagamentos, custos, cancelar e finalizar | Cada perfil faz a sua parte do fluxo |
+| Cancelar depois da produção | Os consumos do pedido viram perda (com o custo do momento); o estoque não volta | Decisão 6 aprovada |
+| Fotos dos produtos | Guardadas no banco (tabela à parte), reduzidas no navegador | Sem serviço extra de arquivos no plano gratuito |
