@@ -1,11 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { montarErro, montarQuery } from '../api/cliente-http';
-import { lerNumero, moeda, paraCampo, quantidade, telefone } from './formatos';
+import { custo, dataParaApi, hojeParaCampo, lerNumero, moeda, paraCampo, quantidade, telefone } from './formatos';
 
 /** Testes da formatação e da comunicação com a API (sem rede). */
 describe('formatos', () => {
   it('formata reais no padrão brasileiro', () => {
     expect(moeda('90.5').replace(/\s/g, ' ')).toBe('R$ 90,50');
+  });
+
+  it('formata custo unitário com até 4 casas', () => {
+    expect(custo('0.036').replace(/\s/g, ' ')).toBe('R$ 0,036');
+    expect(custo('0.8').replace(/\s/g, ' ')).toBe('R$ 0,80');
+  });
+
+  it('envia data de hoje como "agora" e outros dias ao meio-dia local', () => {
+    expect(dataParaApi(hojeParaCampo())).toBeUndefined();
+    expect(new Date(dataParaApi('2026-12-01')!).getDate()).toBe(1);
   });
 
   it('formata quantidades sem zeros sobrando', () => {

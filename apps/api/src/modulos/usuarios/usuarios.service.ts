@@ -108,6 +108,23 @@ export class UsuariosService {
   }
 
   /**
+   * O administrador define uma nova senha para outro usuário (ex.: a pessoa
+   * esqueceu a senha). Não pede a senha antiga. A pessoa deve trocá-la
+   * depois em "Minha senha".
+   *
+   * @param id - Usuário que terá a senha redefinida
+   * @param novaSenha - Senha provisória, já validada pelo DTO
+   * @throws ErroNaoEncontrado se o usuário não existir
+   */
+  async redefinirSenha(id: string, novaSenha: string): Promise<void> {
+    await this.buscarPorId(id);
+    await this.prisma.usuario.update({
+      where: { id },
+      data: { senha_hash: await bcrypt.hash(novaSenha, RODADAS_BCRYPT) },
+    });
+  }
+
+  /**
    * Troca a senha do próprio usuário, conferindo a senha atual.
    *
    * @param id - Usuário logado

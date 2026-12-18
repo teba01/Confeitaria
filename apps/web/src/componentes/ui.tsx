@@ -204,6 +204,7 @@ export function BarraFiltros({
   inativos,
   aoMudarInativos,
   dica = 'Buscar por nome ou código',
+  semInativos = false,
   children,
 }: {
   busca: string;
@@ -211,6 +212,8 @@ export function BarraFiltros({
   inativos: boolean;
   aoMudarInativos: (valor: boolean) => void;
   dica?: string;
+  /** Esconde "Mostrar inativos" (listas sem status, como compras). */
+  semInativos?: boolean;
   children?: ReactNode;
 }) {
   return (
@@ -227,6 +230,7 @@ export function BarraFiltros({
         />
       </div>
       {children}
+      {!semInativos && (
       <label className="flex cursor-pointer items-center gap-2 text-sm">
         <input
           type="checkbox"
@@ -236,6 +240,7 @@ export function BarraFiltros({
         />
         Mostrar inativos
       </label>
+      )}
     </div>
   );
 }

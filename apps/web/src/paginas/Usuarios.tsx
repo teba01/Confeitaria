@@ -1,12 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
-import { useState } from 'react';
+import { FormEvent, useState } from 'react';
 import { Navigate } from 'react-router-dom';
-import { api, montarQuery } from '../api/cliente-http';
+import { api, ErroApi, montarQuery } from '../api/cliente-http';
 import type { Perfil, Status, Usuario } from '../api/tipos';
 import { useSessao } from '../auth/sessao';
 import { FormularioBase } from '../componentes/FormularioBase';
-import { Botao, CabecalhoPagina, CampoSelecao, CampoTexto, Carregando, Painel, SeloStatus, Tabela } from '../componentes/ui';
+import { Aviso, Botao, CabecalhoPagina, CampoSelecao, CampoTexto, Carregando, Painel, SeloStatus, Tabela } from '../componentes/ui';
 import { useGravacao } from '../hooks/listagem';
 import { NOME_PERFIL } from '../utils/formatos';
 
@@ -60,6 +60,57 @@ function FormularioUsuario({ usuario, aoConcluir }: { usuario?: Usuario; aoConcl
   );
 }
 
+/**
+ * O administrador define uma senha provisória para outra pessoa
+ * (ex.: esqueceu a senha). Depois ela troca em "Minha senha".
+ */
+function RedefinirSenha({ usuario }: { usuario: Usuario }) {
+  const [senha, setSenha] = useState('');
+  const [erro, setErro] = useState('');
+  const [sucesso, setSucesso] = useState(false);
+  const [enviando, setEnviando] = useState(false);
+
+  async function aoEnviar(e: FormEvent) {
+    e.preventDefault();
+    setErro('');
+    setSucesso(false);
+    setEnviando(true);
+    try {
+      await api(`/usuarios/${usuario.id}/senha`, { metodo: 'PUT', corpo: { novaSenha: senha } });
+      setSucesso(true);
+      setSenha('');
+    } catch (e) {
+      setErro(e instanceof ErroApi ? e.textoCompleto : 'Não foi possível definir a senha.');
+    } finally {
+      setEnviando(false);
+    }
+  }
+
+  return (
+    <form onSubmit={aoEnviar} className="mt-8 space-y-4 border-t border-linha pt-6">
+      <div>
+        <h3 className="font-titulo text-xl font-bold">Definir nova senha</h3>
+        <p className="text-sm text-tinta-suave">
+          Use quando {usuario.nome.split(' ')[0]} esquecer a senha. Passe a senha provisória pessoalmente e peça para trocar em "Minha senha".
+        </p>
+      </div>
+      {erro && <Aviso>{erro}</Aviso>}
+      {sucesso && <Aviso tipo="sucesso">Nova senha definida. A senha antiga deixou de valer.</Aviso>}
+      <CampoTexto
+        rotulo="Senha provisória"
+        type="password"
+        autoComplete="new-password"
+        ajuda="De 8 a 128 caracteres, com letras e números."
+        value={senha}
+        onChange={(e) => setSenha(e.target.value)}
+      />
+      <Botao type="submit" variante="secundario" carregando={enviando} disabled={!senha}>
+        Definir nova senha
+      </Botao>
+    </form>
+  );
+}
+
 /** Tela de usuários (somente administrador). */
 export function Usuarios() {
   const { pode, usuario: eu } = useSessao();
@@ -77,7 +128,7 @@ export function Usuarios() {
     <div>
       <CabecalhoPagina
         titulo="Usuários"
-        descricao="Quem acessa o sistema. Ninguém é excluído: quem sai da equipe é inativado e perde o acesso."
+        descricao="Quem acessa o sistema. Para remover alguém, abra o usuário e clique em Inativar: a pessoa perde o acesso na hora, mas o nome continua no histórico."
         acao={<Botao icone={<Plus className="size-4" />} onClick={() => setPainel({})}>Novo usuário</Botao>}
       />
       <label className="mb-4 flex items-center gap-2 text-sm">
@@ -104,6 +155,7 @@ export function Usuarios() {
       )}
       <Painel aberto={!!painel} titulo={painel?.usuario ? painel.usuario.nome : 'Novo usuário'} aoFechar={() => setPainel(null)}>
         {painel && <FormularioUsuario key={painel.usuario?.id ?? 'novo'} usuario={painel.usuario} aoConcluir={() => setPainel(null)} />}
+        {painel?.usuario && painel.usuario.id !== eu?.id && <RedefinirSenha key={`senha-${painel.usuario.id}`} usuario={painel.usuario} />}
       </Painel>
     </div>
   );

@@ -13,6 +13,43 @@ export function moeda(valor: string | number): string {
   return MOEDA.format(Number(valor));
 }
 
+const CUSTO = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: 4 });
+const DATA = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+/**
+ * Formata custo unitário com até 4 casas (1 grama de chocolate custa centavos).
+ * @example custo('0.036') // => 'R$ 0,036'
+ */
+export function custo(valor: string | number): string {
+  return CUSTO.format(Number(valor));
+}
+
+/**
+ * Formata data no padrão brasileiro.
+ * @example data('2026-12-18T15:00:00Z') // => '18/12/2026'
+ */
+export function data(valor: string | Date): string {
+  return DATA.format(new Date(valor));
+}
+
+/**
+ * Data de hoje no formato do campo de data (AAAA-MM-DD), no fuso do navegador.
+ */
+export function hojeParaCampo(): string {
+  const agora = new Date();
+  return new Date(agora.getTime() - agora.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+}
+
+/**
+ * Converte a data do campo (AAAA-MM-DD) para enviar à API.
+ * Hoje → undefined (a API usa o horário exato); outro dia → meio-dia local,
+ * para a data não "voltar um dia" por causa do fuso horário.
+ */
+export function dataParaApi(campo: string): string | undefined {
+  if (!campo || campo === hojeParaCampo()) return undefined;
+  return new Date(`${campo}T12:00:00`).toISOString();
+}
+
 /**
  * Formata uma quantidade, sem zeros desnecessários.
  * @example quantidade('1000.0000') // => '1.000'

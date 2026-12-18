@@ -70,6 +70,14 @@ export class AlterarSenhaDto {
   novaSenha: string;
 }
 
+/** Nova senha definida pelo administrador para outro usuário (ex.: esqueceu a senha). */
+export class RedefinirSenhaDto {
+  @ApiProperty({ example: 'Provisoria2026' })
+  @IsString()
+  @Matches(REGRA_SENHA, { message: MENSAGEM_SENHA })
+  novaSenha: string;
+}
+
 /** Usuário como devolvido pela API (nunca inclui a senha). */
 export class UsuarioRespostaDto {
   @ApiProperty() id: string;

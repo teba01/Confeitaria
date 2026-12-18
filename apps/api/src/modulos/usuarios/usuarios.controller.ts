@@ -2,7 +2,7 @@ import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseBoolPipe, Pars
 import { ApiBearerAuth, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { PerfilUsuario } from '@prisma/client';
 import { Perfis, UsuarioAtual, UsuarioAutenticado } from '../auth/decorators';
-import { AlterarSenhaDto, AtualizarUsuarioDto, CriarUsuarioDto, UsuarioRespostaDto } from './dto/usuario.dto';
+import { AlterarSenhaDto, AtualizarUsuarioDto, CriarUsuarioDto, RedefinirSenhaDto, UsuarioRespostaDto } from './dto/usuario.dto';
 import { UsuariosService } from './usuarios.service';
 
 /**
@@ -55,5 +55,17 @@ export class UsuariosController {
   @ApiOperation({ summary: 'Trocar minha senha' })
   alterarSenha(@UsuarioAtual() usuario: UsuarioAutenticado, @Body() dados: AlterarSenhaDto): Promise<void> {
     return this.usuarios.alterarSenha(usuario.id, dados);
+  }
+
+  /**
+   * O administrador define uma nova senha para outro usuário.
+   * Declarada depois de 'eu/senha' para não confundir "eu" com um id.
+   */
+  @Perfis(PerfilUsuario.ADMINISTRADOR)
+  @Put(':id/senha')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Definir nova senha para um usuário (esqueceu a senha)' })
+  redefinirSenha(@Param('id', ParseUUIDPipe) id: string, @Body() dados: RedefinirSenhaDto): Promise<void> {
+    return this.usuarios.redefinirSenha(id, dados.novaSenha);
   }
 }

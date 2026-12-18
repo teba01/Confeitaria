@@ -16,6 +16,7 @@ import { FornecedoresModule } from './modulos/fornecedores/fornecedores.module';
 import { ClientesModule } from './modulos/clientes/clientes.module';
 import { IngredientesModule } from './modulos/ingredientes/ingredientes.module';
 import { ProdutosModule } from './modulos/produtos/produtos.module';
+import { EstoqueModule } from './modulos/estoque/estoque.module';
 
 /**
  * Módulo raiz: junta configuração, logs, banco, segurança e os módulos de negócio.
@@ -51,6 +52,8 @@ import { ProdutosModule } from './modulos/produtos/produtos.module';
     ClientesModule,
     IngredientesModule,
     ProdutosModule,
+    // Fase 2 — compras e estoque
+    EstoqueModule,
   ],
   controllers: [SaudeController],
   providers: [

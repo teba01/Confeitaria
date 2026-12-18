@@ -1,4 +1,5 @@
 import {
+  Boxes,
   CakeSlice,
   Carrot,
   Contact,
@@ -6,6 +7,7 @@ import {
   KeyRound,
   LogOut,
   Menu,
+  ShoppingBasket,
   Tags,
   Truck,
   UserCog,
@@ -40,6 +42,13 @@ const GRUPOS: Array<{ titulo?: string; itens: ItemMenu[] }> = [
       { caminho: '/ingredientes', rotulo: 'Ingredientes', icone: <Carrot className="size-5" /> },
       { caminho: '/fornecedores', rotulo: 'Fornecedores', icone: <Truck className="size-5" /> },
       { caminho: '/categorias', rotulo: 'Categorias', icone: <Tags className="size-5" /> },
+    ],
+  },
+  {
+    titulo: 'Estoque',
+    itens: [
+      { caminho: '/compras', rotulo: 'Compras', icone: <ShoppingBasket className="size-5" /> },
+      { caminho: '/estoque', rotulo: 'Estoque', icone: <Boxes className="size-5" /> },
     ],
   },
   {

@@ -8,7 +8,36 @@ Gestão de ingredientes, estoque, custos, orçamentos, pedidos, entregas, pagame
 
 ---
 
-## Estado atual: Etapa 1.3 — Telas (frontend)
+## Estado atual: Fase 2 — Compras, estoque, histórico de preços e perdas
+
+| Entregue | Onde |
+| --- | --- |
+| Registro de compras com cálculo automático (quantidade em estoque e custo por unidade de uso) | Tela **Compras** · `POST /compras` |
+| Custo médio ponderado recalculado a cada compra (Decisão 1) | `apps/api/src/modulos/estoque/calculos.ts` |
+| Histórico de preços com variação entre compras | Tela **Estoque** → clicar no ingrediente · `GET /estoque/historico-precos/{id}` |
+| Perdas com motivo, usuário e custo | Tela **Estoque** → Perda · `POST /estoque/perdas` |
+| Ajuste de inventário pela contagem real | Tela **Estoque** → Ajustar · `POST /estoque/ajustes` |
+| Resumo: saldo, custo médio, valor em estoque, abaixo do mínimo | Tela **Estoque** · `GET /estoque/resumo` |
+| Movimentações (compra, perda, ajuste; produção na Fase 5) | `GET /estoque/movimentacoes` |
+| Administrador define nova senha para outro usuário | Tela **Usuários** → abrir usuário · `PUT /usuarios/{id}/senha` |
+| 102 testes automatizados na API, 14 nas telas | arquivos `*.spec.ts` / `*.test.ts` |
+
+**Garantias:** toda alteração de saldo trava a linha do ingrediente no banco (testado com 25 operações simultâneas, saldo exato); compras, histórico e movimentações não podem ser alterados nem apagados (trigger no banco); estoque negativo é permitido com aviso (Decisão 5).
+
+### Roteiro de teste manual da Fase 2
+
+- [ ] Em **Compras**, registrar 2 placas de Ovo (30 un cada) por R$ 48,00: a prévia mostra "Entram 60 un no estoque, a R$ 0,80 cada".
+- [ ] Depois de salvar, a mensagem mostra o novo saldo e o custo médio.
+- [ ] Registrar mais 1 placa por R$ 36,00: em **Estoque**, o custo médio do Ovo fica R$ 0,9333 (média ponderada).
+- [ ] Em **Estoque** → Ovo → **Perda** de 3 un: a tela mostra o custo da perda antes de salvar.
+- [ ] **Ajustar** informando a quantidade contada: a tela mostra a diferença; o saldo passa a ser o contado.
+- [ ] Clicar no nome do Ovo: aparecem a evolução do preço (com a variação entre compras) e as últimas movimentações.
+- [ ] Ingrediente com saldo abaixo do mínimo aparece em vermelho e no contador "Abaixo do mínimo".
+- [ ] Em **Usuários**, abrir outro usuário e **Definir nova senha**: a pessoa entra com a nova; a antiga deixa de funcionar.
+
+---
+
+## Etapa 1.3 — Telas (frontend)
 
 As telas ficam em `apps/web` (React + Vite + Tailwind) e são publicadas na Vercel.
 

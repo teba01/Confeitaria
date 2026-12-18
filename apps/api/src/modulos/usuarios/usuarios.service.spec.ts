@@ -108,4 +108,18 @@ describe('UsuariosService', () => {
       expect(await bcrypt.compare('Nova12345', novoHash)).toBe(true);
     });
   });
+
+  describe('redefinirSenha', () => {
+    it('grava o hash da nova senha sem pedir a antiga', async () => {
+      const update = vi.fn();
+      const servico = criarServico({ findUnique: vi.fn().mockResolvedValue(usuario()), update });
+      await servico.redefinirSenha(ID, 'Provisoria2026');
+      expect(await bcrypt.compare('Provisoria2026', update.mock.calls[0][0].data.senha_hash)).toBe(true);
+    });
+
+    it('avisa quando o usuário não existe', async () => {
+      const servico = criarServico({ findUnique: vi.fn().mockResolvedValue(null), update: vi.fn() });
+      await expect(servico.redefinirSenha(ID, 'Provisoria2026')).rejects.toThrow(ErroNaoEncontrado);
+    });
+  });
 });

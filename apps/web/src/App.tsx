@@ -4,6 +4,8 @@ import { Layout } from './componentes/Layout';
 import { Carregando } from './componentes/ui';
 import { Categorias } from './paginas/Categorias';
 import { Clientes } from './paginas/Clientes';
+import { Compras } from './paginas/Compras';
+import { Estoque } from './paginas/Estoque';
 import { Fornecedores } from './paginas/Fornecedores';
 import { Inicio } from './paginas/Inicio';
 import { Ingredientes } from './paginas/Ingredientes';
@@ -39,6 +41,8 @@ export function App() {
             <Route path="ingredientes" element={<Ingredientes />} />
             <Route path="fornecedores" element={<Fornecedores />} />
             <Route path="categorias" element={<Categorias />} />
+            <Route path="compras" element={<Compras />} />
+            <Route path="estoque" element={<Estoque />} />
             <Route path="usuarios" element={<Usuarios />} />
             <Route path="minha-conta" element={<MinhaConta />} />
             <Route path="*" element={<Navigate to="/" replace />} />
