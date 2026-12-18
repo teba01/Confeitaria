@@ -566,7 +566,11 @@ function DetalheOrcamento({ id, aoEditar, aoAbrir, aoAvisar }: { id: string; aoE
       </div>
 
       {o.situacao === 'VENCIDO' && <Aviso>Venceu em {dataHora(o.data_validade)}. Não pode mais ser aprovado, mas pode ser reutilizado abaixo.</Aviso>}
-      {o.pedido && <Aviso tipo="sucesso">Aprovado: virou o pedido {o.pedido.numero}.</Aviso>}
+      {o.pedido && (
+        <Aviso tipo="sucesso">
+          Aprovado: virou o pedido <Link to={`/pedidos?pedido=${o.pedido.id}`} className="font-bold underline">{o.pedido.numero}</Link>.
+        </Aviso>
+      )}
       {o.auditoria && (
         <Aviso>
           Cancelado em {dataHora(o.auditoria.data_cancelamento)} por {o.auditoria.usuario.nome}. Motivo: {o.auditoria.motivo_cancelamento}

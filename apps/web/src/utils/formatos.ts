@@ -141,3 +141,56 @@ export const NOME_PAGAMENTO: Record<string, string> = {
   TRANSFERENCIA: 'Transferência',
   OUTROS: 'Outros',
 };
+
+export const NOME_STATUS_PEDIDO: Record<string, string> = {
+  AGUARDANDO_PRODUCAO: 'Aguardando produção',
+  EM_PRODUCAO: 'Em produção',
+  PRONTO: 'Pronto',
+  SAIU_PARA_ENTREGA: 'Saiu para entrega',
+  ENTREGUE: 'Entregue',
+  FINALIZADO: 'Finalizado',
+  CANCELADO: 'Cancelado',
+};
+
+export const NOME_STATUS_PAGAMENTO: Record<string, string> = {
+  PENDENTE: 'A pagar',
+  PARCIALMENTE_PAGO: 'Pago em parte',
+  PAGO: 'Pago',
+  CANCELADO: 'Cancelado',
+  ESTORNADO: 'Estornado',
+};
+
+export const NOME_TRANSPORTE: Record<string, string> = {
+  UBER: 'Uber',
+  MOTOBOY: 'Motoboy',
+  COMBUSTIVEL: 'Combustível',
+  PROPRIO: 'Transporte próprio',
+  OUTROS: 'Outros',
+};
+
+export const NOME_CUSTO_PEDIDO: Record<string, string> = {
+  INGREDIENTES: 'Ingredientes',
+  EMBALAGEM: 'Embalagem',
+  MATERIAL: 'Material',
+  TRANSPORTE: 'Transporte',
+  TAXA_PAGAMENTO: 'Taxa de pagamento',
+  OUTROS: 'Outros',
+};
+
+/**
+ * Título do dia na agenda: "Hoje", "Amanhã" ou o dia da semana com a data.
+ * @param dia - 'AAAA-MM-DD'
+ * @param hoje - 'AAAA-MM-DD' de hoje (no fuso do navegador)
+ */
+export function tituloDoDia(dia: string, hoje: string): string {
+  const [a, m, d] = dia.split('-').map(Number);
+  const data = new Date(a, m - 1, d);
+  const [ah, mh, dh] = hoje.split('-').map(Number);
+  const diferenca = Math.round((data.getTime() - new Date(ah, mh - 1, dh).getTime()) / 86_400_000);
+  const semana = data.toLocaleDateString('pt-BR', { weekday: 'long' });
+  const curta = `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}`;
+  if (diferenca === 0) return `Hoje · ${semana}, ${curta}`;
+  if (diferenca === 1) return `Amanhã · ${semana}, ${curta}`;
+  if (diferenca === -1) return `Ontem · ${semana}, ${curta}`;
+  return `${semana.charAt(0).toUpperCase()}${semana.slice(1)}, ${curta}`;
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { montarErro, montarQuery } from '../api/cliente-http';
-import { custo, dataDoDia, dataParaApi, hojeParaCampo, lerNumero, moeda, paraCampo, quantidade, telefone } from './formatos';
+import { custo, dataDoDia, dataParaApi, tituloDoDia, hojeParaCampo, lerNumero, moeda, paraCampo, quantidade, telefone } from './formatos';
 
 /** Testes da formatação e da comunicação com a API (sem rede). */
 describe('formatos', () => {
@@ -85,5 +85,13 @@ describe('lerNumero com valores em reais', () => {
     expect(lerNumero('1.250,00')).toBe(1250);
     expect(lerNumero('R$ 20,00')).toBe(20);
     expect(lerNumero('R$ ')).toBeUndefined();
+  });
+});
+
+describe('tituloDoDia', () => {
+  it('hoje, amanhã e outros dias', () => {
+    expect(tituloDoDia('2026-12-18', '2026-12-18')).toMatch(/^Hoje · sexta-feira, 18\/12$/);
+    expect(tituloDoDia('2026-12-19', '2026-12-18')).toMatch(/^Amanhã · sábado, 19\/12$/);
+    expect(tituloDoDia('2026-12-24', '2026-12-18')).toBe('Quinta-feira, 24/12');
   });
 });

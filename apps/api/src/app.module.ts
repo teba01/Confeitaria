@@ -17,6 +17,7 @@ import { ClientesModule } from './modulos/clientes/clientes.module';
 import { IngredientesModule } from './modulos/ingredientes/ingredientes.module';
 import { ProdutosModule } from './modulos/produtos/produtos.module';
 import { FichasModule } from './modulos/fichas/fichas.module';
+import { PedidosModule } from './modulos/pedidos/pedidos.module';
 import { OrcamentosModule } from './modulos/orcamentos/orcamentos.module';
 import { EstoqueModule } from './modulos/estoque/estoque.module';
 
@@ -58,6 +59,7 @@ import { EstoqueModule } from './modulos/estoque/estoque.module';
     EstoqueModule,
     FichasModule,
     OrcamentosModule,
+    PedidosModule,
   ],
   controllers: [SaudeController],
   providers: [

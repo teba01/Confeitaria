@@ -42,8 +42,8 @@ export class OrcamentosController {
 
   @Post(':id/aprovar')
   @ApiOperation({ summary: 'Aprovar: cria o pedido PED-xxxxxx (não baixa estoque)' })
-  aprovar(@Param('id', ParseUUIDPipe) id: string) {
-    return this.orcamentos.aprovar(id);
+  aprovar(@Param('id', ParseUUIDPipe) id: string, @UsuarioAtual() usuario: UsuarioAutenticado) {
+    return this.orcamentos.aprovar(id, usuario.id);
   }
 
   @Post(':id/cancelar')

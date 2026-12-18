@@ -4,6 +4,7 @@ import { ErroNaoEncontrado, ErroRegraNegocio } from '../../comum/erros/erros';
 import { calcularPaginacao } from '../../comum/listagem/listagem';
 import { PrismaService } from '../../comum/prisma/prisma.service';
 import { OPCOES_TRANSACAO, Transacao } from '../estoque/movimentacao.service';
+import { PedidosService } from '../pedidos/pedidos.service';
 import { calcularItem, calcularTotais, formatarNumero, situacaoDoOrcamento } from './calculos-orcamento';
 import {
   CancelarOrcamentoDto,
@@ -52,7 +53,10 @@ type Condicoes = Pick<
  */
 @Injectable()
 export class OrcamentosService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly pedidos: PedidosService,
+  ) {}
 
   /**
    * Lista orçamentos por situação, mais recentes primeiro.
@@ -164,7 +168,7 @@ export class OrcamentosService {
    *
    * @throws ErroRegraNegocio se o orçamento não estiver aguardando ou já tiver vencido
    */
-  async aprovar(id: string) {
+  async aprovar(id: string, idUsuario: string) {
     const pedido = await this.prisma.$transaction(async (tx) => {
       const orcamento = await this.travar(tx, id);
       this.exigirAguardandoValido(orcamento, 'aprovado');
@@ -206,6 +210,7 @@ export class OrcamentosService {
         select: { id: true, numero: true },
       });
       await tx.orcamento.update({ where: { id }, data: { status: StatusOrcamento.APROVADO } });
+      await this.pedidos.registrarCriacao(tx, criado.id, idUsuario, orcamento.numero);
       return criado;
     }, OPCOES_TRANSACAO);
     return { pedido, orcamento: await this.buscarPorId(id) };

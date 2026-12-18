@@ -302,3 +302,68 @@ export interface VisaoCustos {
   linhas: LinhaCusto[];
   totais: { variacoes: number; semFicha: number; margemMedia: number | null };
 }
+
+// ---------------------------------------------------------------------------
+// Fase 5 — pedidos
+// ---------------------------------------------------------------------------
+
+export type StatusPedido = 'AGUARDANDO_PRODUCAO' | 'EM_PRODUCAO' | 'PRONTO' | 'SAIU_PARA_ENTREGA' | 'ENTREGUE' | 'FINALIZADO' | 'CANCELADO';
+export type StatusPagamento = 'PENDENTE' | 'PARCIALMENTE_PAGO' | 'PAGO' | 'CANCELADO' | 'ESTORNADO';
+export type TipoTransporte = 'UBER' | 'MOTOBOY' | 'COMBUSTIVEL' | 'PROPRIO' | 'OUTROS';
+export type TipoCustoPedido = 'INGREDIENTES' | 'EMBALAGEM' | 'MATERIAL' | 'TRANSPORTE' | 'TAXA_PAGAMENTO' | 'OUTROS';
+
+/** Linha da lista/agenda de pedidos. Valores de custo não vêm na lista. */
+export interface PedidoResumo {
+  id: string;
+  numero: string;
+  status: StatusPedido;
+  status_pagamento: StatusPagamento;
+  total: string;
+  entrega_data: string | null;
+  entrega_horario: string | null;
+  entrega_endereco: string | null;
+  cliente: { id: string; nome: string; whatsapp: string | null; telefone: string | null };
+  itens: { quantidade: string; variacao: { nome: string; produto: { nome: string } } }[];
+}
+
+/** Pedido completo. Custos, transportes e resultado só vêm para o administrador. */
+export interface Pedido {
+  id: string;
+  numero: string;
+  status: StatusPedido;
+  status_pagamento: StatusPagamento;
+  subtotal: string;
+  desconto_tipo: TipoDesconto | null;
+  desconto_valor: string;
+  entrega_data: string | null;
+  entrega_horario: string | null;
+  entrega_endereco: string | null;
+  entrega_valor: string;
+  entrega_observacoes: string | null;
+  total: string;
+  observacoes: string | null;
+  motivo_cancelamento: string | null;
+  data_cancelamento: string | null;
+  data_inicio_producao: string | null;
+  data_finalizacao: string | null;
+  criado_em: string;
+  valorPago: string;
+  proximosStatus: StatusPedido[];
+  cliente: { id: string; nome: string; whatsapp: string | null; telefone: string | null; endereco: string | null };
+  orcamento: { id: string; numero: string; forma_pagamento: FormaPagamento | null };
+  itens: {
+    id: string;
+    quantidade: string;
+    preco_unitario: string;
+    valor_personalizacoes: string;
+    total_item: string;
+    custo_unitario_congelado?: string | null;
+    variacao: { id: string; nome: string; produto: { id: string; nome: string; unidade_venda: string; imagem: { atualizado_em: string } | null } };
+    personalizacoes: { id: string; tipo: TipoPersonalizacao; descricao: string; valor_adicional: string }[];
+  }[];
+  pagamentos: { id: string; forma: FormaPagamento; valor: string; taxa?: string; data_pagamento: string; status: StatusPagamento; observacoes: string | null }[];
+  transportes?: { id: string; tipo: TipoTransporte; valor: string; data: string; observacoes: string | null }[];
+  custos?: { id: string; tipo: TipoCustoPedido; descricao: string; valor: string; origem_tipo: string | null }[];
+  resultado?: { congelado: boolean; custo: string | null; lucro: string | null; margem: number | null };
+  historico: { id: string; status_de: StatusPedido | null; status_para: StatusPedido; observacao: string | null; data: string; usuario: { nome: string } }[];
+}

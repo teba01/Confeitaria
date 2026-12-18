@@ -8,7 +8,41 @@ Gestão de ingredientes, estoque, custos, orçamentos, pedidos, entregas, pagame
 
 ---
 
-## Estado atual: Fase 3 — Ficha técnica e custo do produto
+## Estado atual: Fase 5 — Pedidos, produção, entregas e pagamentos
+
+| Entregue | Onde |
+| --- | --- |
+| Tela de pedidos em forma de agenda: agrupada por dia, na ordem de data e horário de entrega (Seção 24); atrasados em vermelho | Menu **Pedidos** · `GET /pedidos` |
+| Fluxo de status (Seção 25), com atalho "Cliente retirou" (PRONTO → ENTREGUE) | Detalhe → botões do próximo passo · `POST /pedidos/{id}/status` |
+| Produção baixa o estoque pela ficha técnica: quantidade na ficha × quantidade pedida ÷ rendimento (Seção 26) | Botão "Começar a produção" |
+| Custos do pedido lançados na produção (ingredientes + embalagem/caixa/topper da ficha), mais transporte e outros custos (Seções 23 e 27) | Detalhe → Custos e lucro |
+| Pagamentos com forma, valor, taxa e data; situação A pagar / Pago em parte / Pago; estorno (Seção 32) | Detalhe → Pagamento |
+| Finalizar congela custo, lucro e margem (Seções 28 a 30); o banco impede mudar depois | Botão "Finalizar pedido" |
+| Cancelar com motivo; se a produção já começou, o consumo vira perda com custo (Decisão 6) | Detalhe → Cancelar pedido |
+| Histórico de status (quem, quando) que não pode ser alterado | Detalhe → Histórico |
+| Perfis: produção produz e marca pronto; entrega marca saída e entrega; administrador faz tudo e é o único que vê custos e lucro | |
+| Custo unitário de cada item guardado na produção (base da comparação de lucro da Fase 6) | `pedido_item.custo_unitario_congelado` |
+| 162 testes automatizados (139 API, 23 telas) | |
+
+**Garantias testadas:** 6 cliques simultâneos em "Começar a produção" baixam o estoque uma vez só; ingredientes travados sempre na mesma ordem (sem deadlock entre produções); pagamento acima do que falta é recusado; custo da produção não pode ser apagado; pedido finalizado não aceita custo, transporte nem mudança; cancelar duas vezes é recusado.
+
+**Item sem ficha técnica:** a produção segue (para não travar a confeitaria enquanto as fichas são cadastradas), com aviso de que aquele item não baixou estoque nem entrou no custo.
+
+### Roteiro de teste manual da Fase 5
+
+- [ ] Aprovar um orçamento: o pedido aparece em **Pedidos**, no dia da entrega.
+- [ ] Abrir o pedido e **Começar a produção**: aparece a explicação; confirmar. Em **Estoque**, os ingredientes da ficha baixaram (2 bolos = 2 × a receita).
+- [ ] Se algum item não tiver ficha, aparece o aviso.
+- [ ] **Marcar como pronto** → **Saiu para entrega** → **Marcar como entregue** (ou **Cliente retirou**).
+- [ ] **Registrar pagamento** de parte do valor: fica "Pago em parte"; registrar o resto: "Pago". Tentar pagar a mais: recusa.
+- [ ] Lançar **+ Transporte** (Uber) e **+ Outro custo**: o lucro previsto diminui.
+- [ ] **Finalizar pedido**: o resultado fica "congelado". Mudar o preço de um ingrediente (nova compra): o lucro do pedido finalizado não muda.
+- [ ] Em outro pedido, começar a produção e **Cancelar pedido**: em **Estoque → Perdas**, aparece o consumo como perda.
+- [ ] Entrar com usuário de **Entrega** no celular: vê a agenda e o pedido, sem custos; só consegue marcar saída e entrega.
+
+---
+
+## Fase 3 — Ficha técnica e custo do produto
 
 | Entregue | Onde |
 | --- | --- |
