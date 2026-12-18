@@ -1,11 +1,11 @@
 {
-  "name": "Confeitaria — Gestão",
-  "short_name": "Confeitaria",
+  "name": "Deborah Longo Confeitaria",
+  "short_name": "Deborah Longo",
   "description": "Cadastros, estoque, custos, orçamentos e pedidos da confeitaria.",
   "lang": "pt-BR",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F6F3F7",
-  "theme_color": "#2B1D24",
-  "icons": [{ "src": "/icone.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+  "background_color": "#FCF7F4",
+  "theme_color": "#3A2224",
+  "icons": [{ "src": "/logo.jpg", "sizes": "150x150", "type": "image/jpeg", "purpose": "any" }]
 }

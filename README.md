@@ -23,7 +23,7 @@ As telas ficam em `apps/web` (React + Vite + Tailwind) e são publicadas na Verc
 | Usuários | Somente administrador: criar, mudar perfil, inativar |
 | Minha senha | Troca da própria senha |
 
-**Aparência:** todas as cores e fontes ficam em `apps/web/src/estilos.css` (bloco `@theme`). Trocar ali muda o sistema inteiro.
+**Aparência:** identidade da Deborah Longo Confeitaria (rosé do logo, chocolate e creme; títulos em Cormorant Garamond). Cores e fontes ficam em `apps/web/src/estilos.css` (bloco `@theme`); o logo em `apps/web/public/logo.jpg`. Trocar ali muda o sistema inteiro.
 
 **Rodar as telas no computador** (com a API local já rodando):
 

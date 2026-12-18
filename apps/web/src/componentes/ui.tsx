@@ -23,9 +23,9 @@ import type { Status } from '../api/tipos';
 type VarianteBotao = 'principal' | 'secundario' | 'discreto' | 'perigo';
 
 const ESTILO_BOTAO: Record<VarianteBotao, string> = {
-  principal: 'bg-amora text-white hover:bg-amora-escura',
-  secundario: 'bg-superficie text-ameixa border border-linha hover:border-ameixa-suave',
-  discreto: 'text-amora hover:bg-amora-clara',
+  principal: 'bg-botao text-white hover:bg-botao-escuro',
+  secundario: 'bg-superficie text-tinta border border-linha hover:border-tinta-suave',
+  discreto: 'text-botao hover:bg-rose-claro',
   perigo: 'bg-superficie text-erro border border-erro/40 hover:bg-erro-clara',
 };
 
@@ -61,7 +61,7 @@ interface PropsRotulo {
 }
 
 const ESTILO_CAMPO =
-  'w-full rounded-lg border border-linha bg-superficie px-3 py-2.5 text-base text-ameixa placeholder:text-ameixa-suave/60 focus:border-amora focus:outline-none';
+  'w-full rounded-lg border border-linha bg-superficie px-3 py-2.5 text-base text-tinta placeholder:text-tinta-suave/60 focus:border-botao focus:outline-none';
 
 /** Envolve um campo com rótulo e texto de ajuda, ligados por id (acessibilidade). */
 function ComRotulo({ rotulo, ajuda, obrigatorio, children }: PropsRotulo & { children: (id: string, idAjuda?: string) => ReactNode }) {
@@ -71,11 +71,11 @@ function ComRotulo({ rotulo, ajuda, obrigatorio, children }: PropsRotulo & { chi
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-sm font-bold">
         {rotulo}
-        {obrigatorio && <span className="text-framboesa"> *</span>}
+        {obrigatorio && <span className="text-rose"> *</span>}
       </label>
       {children(id, idAjuda)}
       {ajuda && (
-        <p id={idAjuda} className="text-sm text-ameixa-suave">
+        <p id={idAjuda} className="text-sm text-tinta-suave">
           {ajuda}
         </p>
       )}
@@ -142,8 +142,8 @@ export function SeloStatus({ status }: { status: Status }) {
       Ativo
     </span>
   ) : (
-    <span className="inline-flex items-center gap-1.5 text-sm text-ameixa-suave">
-      <span className="size-2 rounded-full border border-ameixa-suave" aria-hidden />
+    <span className="inline-flex items-center gap-1.5 text-sm text-tinta-suave">
+      <span className="size-2 rounded-full border border-tinta-suave" aria-hidden />
       Inativo
     </span>
   );
@@ -152,7 +152,7 @@ export function SeloStatus({ status }: { status: Status }) {
 /** Indicador de carregamento. */
 export function Carregando({ texto = 'Carregando…' }: { texto?: string }) {
   return (
-    <div className="flex items-center gap-2 py-10 text-ameixa-suave" role="status">
+    <div className="flex items-center gap-2 py-10 text-tinta-suave" role="status">
       <Loader2 className="size-5 animate-spin" aria-hidden />
       {texto}
     </div>
@@ -164,7 +164,7 @@ export function EstadoVazio({ titulo, texto, acao }: { titulo: string; texto: st
   return (
     <div className="rounded-xl border border-dashed border-linha bg-superficie px-6 py-12 text-center">
       <p className="font-titulo text-lg font-bold">{titulo}</p>
-      <p className="mx-auto mt-1 max-w-md text-ameixa-suave">{texto}</p>
+      <p className="mx-auto mt-1 max-w-md text-tinta-suave">{texto}</p>
       {acao && <div className="mt-5">{acao}</div>}
     </div>
   );
@@ -189,8 +189,8 @@ export function CabecalhoPagina({ titulo, descricao, acao }: { titulo: string; d
   return (
     <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="font-titulo text-3xl font-bold tracking-tight">{titulo}</h1>
-        {descricao && <p className="mt-1 max-w-2xl text-ameixa-suave">{descricao}</p>}
+        <h1 className="font-titulo text-4xl font-bold">{titulo}</h1>
+        {descricao && <p className="mt-1 max-w-2xl text-tinta-suave">{descricao}</p>}
       </div>
       {acao}
     </header>
@@ -216,7 +216,7 @@ export function BarraFiltros({
   return (
     <div className="mb-4 flex flex-wrap items-center gap-3">
       <div className="relative min-w-56 flex-1">
-        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ameixa-suave" aria-hidden />
+        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-tinta-suave" aria-hidden />
         <input
           type="search"
           value={busca}
@@ -232,7 +232,7 @@ export function BarraFiltros({
           type="checkbox"
           checked={inativos}
           onChange={(e) => aoMudarInativos(e.target.checked)}
-          className="size-4 accent-amora"
+          className="size-4 accent-botao"
         />
         Mostrar inativos
       </label>
@@ -257,7 +257,7 @@ export function Paginacao({
   const inicio = (pagina - 1) * limite + 1;
   const fim = Math.min(pagina * limite, total);
   return (
-    <nav aria-label="Páginas" className="mt-4 flex items-center justify-between text-sm text-ameixa-suave">
+    <nav aria-label="Páginas" className="mt-4 flex items-center justify-between text-sm text-tinta-suave">
       <span className="numeros">
         {inicio}–{fim} de {total}
       </span>
@@ -304,17 +304,17 @@ export function Painel({
   if (!aberto) return null;
   return (
     <div className="fixed inset-0 z-40 flex justify-end">
-      <div className="absolute inset-0 bg-ameixa/40" onClick={aoFechar} aria-hidden />
+      <div className="absolute inset-0 bg-tinta/40" onClick={aoFechar} aria-hidden />
       <div
         ref={ref}
         role="dialog"
         aria-modal="true"
         aria-label={titulo}
-        className="relative flex h-full w-full flex-col bg-glace shadow-2xl sm:max-w-lg"
+        className="relative flex h-full w-full flex-col bg-fundo shadow-2xl sm:max-w-lg"
       >
         <div className="flex items-center justify-between border-b border-linha bg-superficie px-6 py-4">
           <h2 className="font-titulo text-xl font-bold">{titulo}</h2>
-          <button onClick={aoFechar} className="rounded-lg p-2 hover:bg-glace" aria-label="Fechar">
+          <button onClick={aoFechar} className="rounded-lg p-2 hover:bg-fundo" aria-label="Fechar">
             <X className="size-5" />
           </button>
         </div>
@@ -329,7 +329,7 @@ export function Tabela({ cabecalho, children }: { cabecalho: string[]; children:
   return (
     <div className="overflow-x-auto rounded-xl border border-linha bg-superficie">
       <table className="w-full text-left text-sm">
-        <thead className="border-b border-linha text-ameixa-suave">
+        <thead className="border-b border-linha text-tinta-suave">
           <tr>
             {cabecalho.map((titulo, i) => (
               <th key={i} scope="col" className="px-4 py-3 font-bold">

@@ -81,7 +81,7 @@ function FormularioIngrediente({ ingrediente, aoConcluir }: { ingrediente?: Ingr
       aoMudarStatus={(s) => mudarStatus.mutateAsync(s)}
       aoConcluir={aoConcluir}
     >
-      {ingrediente && <p className="numeros text-sm text-ameixa-suave">Código {ingrediente.codigo}</p>}
+      {ingrediente && <p className="numeros text-sm text-tinta-suave">Código {ingrediente.codigo}</p>}
       {semCategorias && (
         <Aviso>
           Cadastre antes uma categoria de ingrediente em <Link to="/categorias" className="font-bold underline">Categorias</Link>.
@@ -179,24 +179,24 @@ export function Ingredientes() {
             {dados.itens.map((i) => {
               const abaixo = Number(i.saldo_atual) < Number(i.estoque_minimo);
               return (
-                <tr key={i.id} className="hover:bg-glace">
+                <tr key={i.id} className="hover:bg-fundo">
                   <td className="px-4 py-3">
                     {podeEditar ? (
-                      <button className="text-left font-bold text-amora hover:underline" onClick={() => setPainel({ ingrediente: i })}>
+                      <button className="text-left font-bold text-botao hover:underline" onClick={() => setPainel({ ingrediente: i })}>
                         {i.nome}
                       </button>
                     ) : (
                       <span className="font-bold">{i.nome}</span>
                     )}
                   </td>
-                  <td className="numeros px-4 py-3 text-ameixa-suave">{i.codigo}</td>
+                  <td className="numeros px-4 py-3 text-tinta-suave">{i.codigo}</td>
                   <td className="px-4 py-3">{i.categoria.nome}</td>
                   <td className="numeros px-4 py-3">
                     1 {i.unidade_compra.sigla} = {quantidade(i.quantidade_por_embalagem)} {i.unidade_consumo.sigla}
                   </td>
                   <td className={`numeros px-4 py-3 ${abaixo ? 'font-bold text-erro' : ''}`}>
                     {quantidade(i.saldo_atual)} {i.unidade_consumo.sigla}
-                    <span className="block text-xs font-normal text-ameixa-suave">
+                    <span className="block text-xs font-normal text-tinta-suave">
                       mínimo {quantidade(i.estoque_minimo)}
                     </span>
                   </td>

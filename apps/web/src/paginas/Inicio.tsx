@@ -18,15 +18,15 @@ function Atalho({ para, icone, rotulo, total, texto }: { para: string; icone: Re
   return (
     <Link
       to={para}
-      className="group flex items-start gap-4 rounded-xl border border-linha bg-superficie p-5 hover:border-amora"
+      className="group flex items-start gap-4 rounded-xl border border-linha bg-superficie p-5 hover:border-botao"
     >
-      <span className="rounded-lg bg-amora-clara p-2.5 text-amora">{icone}</span>
+      <span className="rounded-lg bg-rose-claro p-2.5 text-botao">{icone}</span>
       <span>
         <span className="flex items-baseline gap-2">
-          <span className="font-titulo text-lg font-bold group-hover:text-amora">{rotulo}</span>
-          {total !== undefined && <span className="numeros text-ameixa-suave">{total}</span>}
+          <span className="font-titulo text-lg font-bold group-hover:text-botao">{rotulo}</span>
+          {total !== undefined && <span className="numeros text-tinta-suave">{total}</span>}
         </span>
-        <span className="block text-sm text-ameixa-suave">{texto}</span>
+        <span className="block text-sm text-tinta-suave">{texto}</span>
       </span>
     </Link>
   );
@@ -48,8 +48,8 @@ export function Inicio() {
 
   return (
     <div>
-      <h1 className="font-titulo text-3xl font-bold tracking-tight">Olá, {primeiroNome}.</h1>
-      <p className="mt-1 text-ameixa-suave">
+      <h1 className="font-titulo text-4xl font-bold">Olá, {primeiroNome}.</h1>
+      <p className="mt-1 text-tinta-suave">
         {semNada
           ? 'Comece cadastrando as categorias, depois os ingredientes e os produtos que você vende.'
           : 'Escolha o que quer ver ou cadastrar.'}

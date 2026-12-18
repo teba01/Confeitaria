@@ -49,7 +49,7 @@ function FormularioFornecedor({ fornecedor, aoConcluir }: { fornecedor?: Fornece
       aoMudarStatus={(s) => mudarStatus.mutateAsync(s)}
       aoConcluir={aoConcluir}
     >
-      {fornecedor && <p className="numeros text-sm text-ameixa-suave">Código {fornecedor.codigo}</p>}
+      {fornecedor && <p className="numeros text-sm text-tinta-suave">Código {fornecedor.codigo}</p>}
       <CampoTexto rotulo="Nome" obrigatorio maxLength={160} {...campo('nome')} />
       <div className="grid gap-5 sm:grid-cols-2">
         <CampoTexto rotulo="Telefone" inputMode="tel" placeholder="(11) 3333-4444" {...campo('telefone')} />
@@ -89,17 +89,17 @@ export function Fornecedores() {
         <>
           <Tabela cabecalho={['Nome', 'Código', 'Telefone', 'E-mail', 'Situação']}>
             {dados.itens.map((f) => (
-              <tr key={f.id} className="hover:bg-glace">
+              <tr key={f.id} className="hover:bg-fundo">
                 <td className="px-4 py-3">
                   {podeEditar ? (
-                    <button className="text-left font-bold text-amora hover:underline" onClick={() => setPainel({ fornecedor: f })}>
+                    <button className="text-left font-bold text-botao hover:underline" onClick={() => setPainel({ fornecedor: f })}>
                       {f.nome}
                     </button>
                   ) : (
                     <span className="font-bold">{f.nome}</span>
                   )}
                 </td>
-                <td className="numeros px-4 py-3 text-ameixa-suave">{f.codigo}</td>
+                <td className="numeros px-4 py-3 text-tinta-suave">{f.codigo}</td>
                 <td className="numeros px-4 py-3">{telefone(f.telefone)}</td>
                 <td className="px-4 py-3">{f.email}</td>
                 <td className="px-4 py-3"><SeloStatus status={f.status} /></td>

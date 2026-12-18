@@ -37,17 +37,17 @@ export function Login() {
 
   return (
     <div className="grid min-h-screen lg:grid-cols-[1fr_1.1fr]">
-      <section className="hidden flex-col justify-between bg-ameixa p-12 text-glace lg:flex">
-        <Marca claro />
+      <section className="hidden flex-col items-center justify-center gap-10 bg-rose p-12 text-center text-tinta lg:flex">
+        <img src="/logo.jpg" alt="Deborah Longo Confeitaria" width={150} height={150} className="size-40 rounded-full shadow-[0_0_0_10px_rgba(255,255,255,0.25)]" />
         <div>
-          <p className="font-titulo text-5xl font-bold leading-[1.05] tracking-tight">
+          <p className="mx-auto max-w-md font-titulo text-5xl font-bold leading-[1.05]">
             Cada bolo com o custo certo e o lucro à vista.
           </p>
-          <p className="mt-5 max-w-md text-lg text-glace/70">
+          <p className="mx-auto mt-5 max-w-sm text-lg">
             Ingredientes, receitas, orçamentos e pedidos da confeitaria num só lugar.
           </p>
         </div>
-        <p className="text-sm text-glace/50">Acesso restrito à equipe.</p>
+        <p className="text-sm">Acesso restrito à equipe.</p>
       </section>
 
       <section className="flex items-center justify-center px-6 py-12">
@@ -56,8 +56,8 @@ export function Login() {
             <Marca />
           </div>
           <div>
-            <h1 className="font-titulo text-3xl font-bold tracking-tight">Entrar</h1>
-            <p className="mt-1 text-ameixa-suave">Use o e-mail e a senha cadastrados para você.</p>
+            <h1 className="font-titulo text-4xl font-bold">Entrar</h1>
+            <p className="mt-1 text-tinta-suave">Use o e-mail e a senha cadastrados para você.</p>
           </div>
           {erro && <Aviso>{erro}</Aviso>}
           <CampoTexto

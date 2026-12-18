@@ -83,7 +83,7 @@ function FormularioNovoProduto({ aoConcluir }: { aoConcluir: () => void }) {
       <CamposProduto dados={dados} aoMudar={setDados} />
       <fieldset className="space-y-3 rounded-xl border border-linha bg-superficie p-4">
         <legend className="px-1 font-bold">Tamanhos e preços</legend>
-        <p className="text-sm text-ameixa-suave">
+        <p className="text-sm text-tinta-suave">
           Um produto pode ter vários tamanhos, cada um com seu preço (ex.: 1 kg, 2 kg). Sem tamanhos, deixe só "Padrão".
         </p>
         {variacoes.map((v, i) => (
@@ -94,7 +94,7 @@ function FormularioNovoProduto({ aoConcluir }: { aoConcluir: () => void }) {
               type="button"
               onClick={() => setVariacoes(variacoes.filter((_, j) => j !== i))}
               disabled={variacoes.length === 1}
-              className="mb-1 rounded-lg p-2 text-ameixa-suave hover:bg-erro-clara hover:text-erro disabled:invisible"
+              className="mb-1 rounded-lg p-2 text-tinta-suave hover:bg-erro-clara hover:text-erro disabled:invisible"
               aria-label={`Remover tamanho ${v.nome}`}
             >
               <Trash2 className="size-4" />
@@ -197,7 +197,7 @@ function EdicaoProduto({ idProduto, aoConcluir }: { idProduto: string; aoConclui
     <div className="space-y-8">
       <section>
         <h3 className="mb-1 font-titulo text-lg font-bold">Tamanhos e preços</h3>
-        <p className="mb-2 text-sm text-ameixa-suave">
+        <p className="mb-2 text-sm text-tinta-suave">
           Preço novo vale para os próximos orçamentos. Orçamentos e pedidos já feitos mantêm o preço da época.
         </p>
         <ul className="divide-y divide-linha">
@@ -222,7 +222,7 @@ function EdicaoProduto({ idProduto, aoConcluir }: { idProduto: string; aoConclui
           aoConcluir={aoConcluir}
           aoSalvar={() => salvar.mutateAsync(formulario)}
         >
-          <p className="numeros text-sm text-ameixa-suave">Código {produto.codigo}</p>
+          <p className="numeros text-sm text-tinta-suave">Código {produto.codigo}</p>
           <CamposProduto dados={formulario} aoMudar={setDados} />
         </FormularioBase>
       </section>
@@ -275,16 +275,16 @@ export function Produtos() {
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-baseline gap-x-3">
                     {podeEditar ? (
-                      <button className="text-left font-titulo text-lg font-bold text-amora hover:underline" onClick={() => setPainel({ produto: p })}>
+                      <button className="text-left font-titulo text-lg font-bold text-botao hover:underline" onClick={() => setPainel({ produto: p })}>
                         {p.nome}
                       </button>
                     ) : (
                       <span className="font-titulo text-lg font-bold">{p.nome}</span>
                     )}
-                    <span className="numeros text-sm text-ameixa-suave">{p.codigo}</span>
+                    <span className="numeros text-sm text-tinta-suave">{p.codigo}</span>
                     {p.status === 'INATIVO' && <SeloStatus status={p.status} />}
                   </div>
-                  <p className="text-sm text-ameixa-suave">{p.categoria.nome} · vendido por {p.unidade_venda}</p>
+                  <p className="text-sm text-tinta-suave">{p.categoria.nome} · vendido por {p.unidade_venda}</p>
                 </div>
                 <div className="flex flex-wrap gap-2 sm:justify-end">
                   {p.variacoes

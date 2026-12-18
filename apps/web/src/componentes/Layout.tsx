@@ -51,11 +51,28 @@ const GRUPOS: Array<{ titulo?: string; itens: ItemMenu[] }> = [
   },
 ];
 
-/** Nome do sistema, usado no menu e no login. */
-export function Marca({ claro = false }: { claro?: boolean }) {
+/**
+ * Logo e nome da confeitaria, usados no menu e no login.
+ * O logo fica em public/logo.jpg; para trocar, substitua o arquivo.
+ *
+ * @param claro - Texto claro, para fundos escuros (menu)
+ * @param tamanho - Diâmetro do logo em pixels
+ */
+export function Marca({ claro = false, tamanho = 44 }: { claro?: boolean; tamanho?: number }) {
   return (
-    <span className={`font-titulo text-2xl font-bold tracking-tight ${claro ? 'text-glace' : 'text-ameixa'}`}>
-      Confeitaria
+    <span className="flex items-center gap-3">
+      <img
+        src="/logo.jpg"
+        alt=""
+        width={tamanho}
+        height={tamanho}
+        className="shrink-0 rounded-full"
+        style={{ width: tamanho, height: tamanho }}
+      />
+      <span className={`leading-tight ${claro ? 'text-creme' : 'text-tinta'}`}>
+        <span className="block font-titulo text-xl font-bold">Deborah Longo</span>
+        <span className={`block text-sm ${claro ? 'text-creme/70' : 'text-tinta-suave'}`}>Confeitaria</span>
+      </span>
     </span>
   );
 }
@@ -76,7 +93,7 @@ function ConteudoMenu() {
           if (itens.length === 0) return null;
           return (
             <div key={i}>
-              {grupo.titulo && <p className="mb-1 px-3 text-sm text-glace/50">{grupo.titulo}</p>}
+              {grupo.titulo && <p className="mb-1 px-3 text-sm text-fundo/50">{grupo.titulo}</p>}
               <ul className="space-y-0.5">
                 {itens.map((item) => (
                   <li key={item.caminho}>
@@ -85,7 +102,7 @@ function ConteudoMenu() {
                       end={item.caminho === '/'}
                       className={({ isActive }) =>
                         `flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors ${
-                          isActive ? 'bg-glace text-ameixa font-bold' : 'text-glace/85 hover:bg-white/10'
+                          isActive ? 'bg-rose text-tinta font-bold' : 'text-fundo/85 hover:bg-white/10'
                         }`
                       }
                     >
@@ -100,9 +117,9 @@ function ConteudoMenu() {
         })}
       </nav>
       <div className="border-t border-white/10 px-6 py-5">
-        <p className="font-bold text-glace">{usuario?.nome}</p>
-        <p className="text-sm text-glace/60">{usuario ? NOME_PERFIL[usuario.perfil] : ''}</p>
-        <button onClick={sair} className="mt-3 flex items-center gap-2 text-sm text-glace/85 hover:text-glace">
+        <p className="font-bold text-fundo">{usuario?.nome}</p>
+        <p className="text-sm text-fundo/60">{usuario ? NOME_PERFIL[usuario.perfil] : ''}</p>
+        <button onClick={sair} className="mt-3 flex items-center gap-2 text-sm text-fundo/85 hover:text-fundo">
           <LogOut className="size-4" />
           Sair
         </button>
@@ -124,26 +141,26 @@ export function Layout() {
 
   return (
     <div className="min-h-screen lg:flex">
-      <aside className="hidden w-64 shrink-0 bg-ameixa lg:block">
+      <aside className="hidden w-64 shrink-0 bg-tinta lg:block">
         <div className="sticky top-0 h-screen">
           <ConteudoMenu />
         </div>
       </aside>
 
-      <header className="sticky top-0 z-30 flex items-center justify-between bg-ameixa px-4 py-3 lg:hidden">
-        <Marca claro />
-        <button onClick={() => setMenuAberto(true)} className="rounded-lg p-2 text-glace" aria-label="Abrir menu">
+      <header className="sticky top-0 z-30 flex items-center justify-between bg-tinta px-4 py-3 lg:hidden">
+        <Marca claro tamanho={36} />
+        <button onClick={() => setMenuAberto(true)} className="rounded-lg p-2 text-fundo" aria-label="Abrir menu">
           <Menu className="size-6" />
         </button>
       </header>
 
       {menuAberto && (
         <div className="fixed inset-0 z-40 lg:hidden">
-          <div className="absolute inset-0 bg-ameixa/50" onClick={() => setMenuAberto(false)} aria-hidden />
-          <div className="relative h-full w-72 bg-ameixa">
+          <div className="absolute inset-0 bg-tinta/50" onClick={() => setMenuAberto(false)} aria-hidden />
+          <div className="relative h-full w-72 bg-tinta">
             <button
               onClick={() => setMenuAberto(false)}
-              className="absolute right-3 top-6 rounded-lg p-2 text-glace"
+              className="absolute right-3 top-6 rounded-lg p-2 text-fundo"
               aria-label="Fechar menu"
             >
               <X className="size-5" />

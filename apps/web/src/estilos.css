@@ -1,38 +1,41 @@
 @import 'tailwindcss';
 
 /*
- * Tema da confeitaria. TODAS as cores e fontes ficam aqui: para mudar a
+ * Tema da Deborah Longo Confeitaria, a partir do logo e do Instagram
+ * (@confeitarialongo_). TODAS as cores e fontes ficam aqui: para mudar a
  * aparência do sistema inteiro, altere só este bloco.
  *
- * - glace:   fundo da aplicação (lavanda bem clara, como glacê)
- * - ameixa:  tinta principal e menu lateral
- * - amora:   botões e ações principais
- * - pistache: confirmações e itens ativos
- * - linha:   bordas e divisões
+ * - rose:        a cor do logo (círculo rosé)
+ * - rose-claro:  fundo de destaques e etiquetas de preço
+ * - botao:       rosé mais escuro, para o texto branco dos botões ser legível
+ * - tinta:       chocolate, usado nos textos e no menu lateral
+ * - creme:       a cor das letras do logo
+ * - fundo:       fundo da aplicação (creme bem claro)
  */
 @theme {
-  --color-glace: #f6f3f7;
+  --color-fundo: #fcf7f4;
   --color-superficie: #ffffff;
-  --color-linha: #e4dce6;
-  --color-ameixa: #2b1d24;
-  --color-ameixa-suave: #6b5763;
-  --color-amora: #7a1f4b;
-  --color-amora-escura: #5e1639;
-  --color-amora-clara: #f4e6ee;
-  --color-framboesa: #c9487f;
+  --color-linha: #eedfda;
+  --color-tinta: #3a2224;
+  --color-tinta-suave: #7a5c5b;
+  --color-rose: #ce8984;
+  --color-rose-claro: #f7e6e3;
+  --color-creme: #f6dccb;
+  --color-botao: #a65a5e;
+  --color-botao-escuro: #8a464b;
   --color-pistache: #3e8e6e;
   --color-pistache-clara: #e3f1ea;
   --color-erro: #b3261e;
   --color-erro-clara: #fbe9e7;
 
-  --font-titulo: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --font-titulo: 'Cormorant Garamond', ui-serif, Georgia, serif;
   --font-texto: 'Atkinson Hyperlegible', ui-sans-serif, system-ui, sans-serif;
 }
 
 html {
   font-family: var(--font-texto);
-  color: var(--color-ameixa);
-  background: var(--color-glace);
+  color: var(--color-tinta);
+  background: var(--color-fundo);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -43,7 +46,7 @@ html {
 
 /* Foco sempre visível para quem usa teclado. */
 :focus-visible {
-  outline: 2px solid var(--color-framboesa);
+  outline: 2px solid var(--color-botao);
   outline-offset: 2px;
 }
 
@@ -66,8 +69,8 @@ html {
   align-items: baseline;
   gap: 0.5rem;
   padding: 0.25rem 0.75rem 0.25rem 1.5rem;
-  background: var(--color-amora-clara);
-  color: var(--color-amora-escura);
+  background: var(--color-rose-claro);
+  color: var(--color-botao-escuro);
   border-radius: 0.25rem 0.75rem 0.75rem 0.25rem;
   clip-path: polygon(0.6rem 0, 100% 0, 100% 100%, 0.6rem 100%, 0 50%);
 }
@@ -83,7 +86,7 @@ html {
   background: var(--color-superficie);
 }
 .etiqueta-inativa {
-  background: #eeeaef;
-  color: var(--color-ameixa-suave);
+  background: #efe9e8;
+  color: var(--color-tinta-suave);
   text-decoration: line-through;
 }

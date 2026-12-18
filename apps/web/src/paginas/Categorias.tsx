@@ -59,7 +59,7 @@ function ListaCategorias({ tipo, podeEditar }: { tipo: Tipo; podeEditar: boolean
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 className="font-titulo text-xl font-bold">{titulo}</h2>
         <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" className="size-4 accent-amora" checked={inativas} onChange={(e) => setInativas(e.target.checked)} />
+          <input type="checkbox" className="size-4 accent-botao" checked={inativas} onChange={(e) => setInativas(e.target.checked)} />
           Mostrar inativas
         </label>
       </div>
@@ -73,7 +73,7 @@ function ListaCategorias({ tipo, podeEditar }: { tipo: Tipo; podeEditar: boolean
             onChange={(e) => setNovoNome(e.target.value)}
             placeholder={exemplo}
             aria-label={`Nova categoria de ${tipo}`}
-            className="min-w-0 flex-1 rounded-lg border border-linha px-3 py-2 focus:border-amora focus:outline-none"
+            className="min-w-0 flex-1 rounded-lg border border-linha px-3 py-2 focus:border-botao focus:outline-none"
           />
           <Botao type="submit" carregando={criar.isPending} disabled={!novoNome.trim()} icone={<Plus className="size-4" />}>
             Adicionar
@@ -82,7 +82,7 @@ function ListaCategorias({ tipo, podeEditar }: { tipo: Tipo; podeEditar: boolean
       )}
 
       {consulta.isLoading && <Carregando />}
-      {consulta.data?.length === 0 && <p className="py-4 text-ameixa-suave">Nenhuma categoria ainda.</p>}
+      {consulta.data?.length === 0 && <p className="py-4 text-tinta-suave">Nenhuma categoria ainda.</p>}
       <ul className="divide-y divide-linha">
         {consulta.data?.map((c) => (
           <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
@@ -93,14 +93,14 @@ function ListaCategorias({ tipo, podeEditar }: { tipo: Tipo; podeEditar: boolean
                   value={editando.nome}
                   onChange={(e) => setEditando({ ...editando, nome: e.target.value })}
                   aria-label="Novo nome"
-                  className="min-w-0 flex-1 rounded-lg border border-amora px-3 py-1.5 focus:outline-none"
+                  className="min-w-0 flex-1 rounded-lg border border-botao px-3 py-1.5 focus:outline-none"
                 />
                 <Botao type="submit" carregando={alterar.isPending}>Salvar</Botao>
                 <Botao type="button" variante="discreto" onClick={() => setEditando(null)}>Cancelar</Botao>
               </form>
             ) : (
               <>
-                <span className={c.status === 'INATIVO' ? 'text-ameixa-suave' : 'font-bold'}>{c.nome}</span>
+                <span className={c.status === 'INATIVO' ? 'text-tinta-suave' : 'font-bold'}>{c.nome}</span>
                 <span className="flex items-center gap-3">
                   {c.status === 'INATIVO' && <SeloStatus status={c.status} />}
                   {podeEditar && (

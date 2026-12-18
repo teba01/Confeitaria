@@ -48,7 +48,7 @@ function FormularioCliente({ cliente, aoConcluir }: { cliente?: Cliente; aoConcl
       aoMudarStatus={(s) => mudarStatus.mutateAsync(s)}
       aoConcluir={aoConcluir}
     >
-      {cliente && <p className="numeros text-sm text-ameixa-suave">Código {cliente.codigo}</p>}
+      {cliente && <p className="numeros text-sm text-tinta-suave">Código {cliente.codigo}</p>}
       <CampoTexto rotulo="Nome" obrigatorio maxLength={160} {...campo('nome')} />
       <div className="grid gap-5 sm:grid-cols-2">
         <CampoTexto rotulo="WhatsApp" inputMode="tel" placeholder="(11) 98765-4321" {...campo('whatsapp')} />
@@ -96,17 +96,17 @@ export function Clientes() {
         <>
           <Tabela cabecalho={['Nome', 'Código', 'WhatsApp', 'E-mail', 'Situação']}>
             {dados.itens.map((c) => (
-              <tr key={c.id} className="hover:bg-glace">
+              <tr key={c.id} className="hover:bg-fundo">
                 <td className="px-4 py-3">
                   {podeEditar ? (
-                    <button className="text-left font-bold text-amora hover:underline" onClick={() => setPainel({ cliente: c })}>
+                    <button className="text-left font-bold text-botao hover:underline" onClick={() => setPainel({ cliente: c })}>
                       {c.nome}
                     </button>
                   ) : (
                     <span className="font-bold">{c.nome}</span>
                   )}
                 </td>
-                <td className="numeros px-4 py-3 text-ameixa-suave">{c.codigo}</td>
+                <td className="numeros px-4 py-3 text-tinta-suave">{c.codigo}</td>
                 <td className="numeros px-4 py-3">{telefone(c.whatsapp) || telefone(c.telefone)}</td>
                 <td className="px-4 py-3">{c.email}</td>
                 <td className="px-4 py-3"><SeloStatus status={c.status} /></td>

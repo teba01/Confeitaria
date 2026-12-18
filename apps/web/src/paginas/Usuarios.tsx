@@ -38,7 +38,7 @@ function FormularioUsuario({ usuario, aoConcluir }: { usuario?: Usuario; aoConcl
     >
       <CampoTexto rotulo="Nome" obrigatorio value={nome} onChange={(e) => setNome(e.target.value)} />
       {usuario ? (
-        <p className="text-sm text-ameixa-suave">E-mail de acesso: {usuario.email}</p>
+        <p className="text-sm text-tinta-suave">E-mail de acesso: {usuario.email}</p>
       ) : (
         <>
           <CampoTexto rotulo="E-mail de acesso" type="email" obrigatorio autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -81,19 +81,19 @@ export function Usuarios() {
         acao={<Botao icone={<Plus className="size-4" />} onClick={() => setPainel({})}>Novo usuário</Botao>}
       />
       <label className="mb-4 flex items-center gap-2 text-sm">
-        <input type="checkbox" className="size-4 accent-amora" checked={inativos} onChange={(e) => setInativos(e.target.checked)} />
+        <input type="checkbox" className="size-4 accent-botao" checked={inativos} onChange={(e) => setInativos(e.target.checked)} />
         Mostrar inativos
       </label>
       {consulta.isLoading && <Carregando />}
       {consulta.data && (
         <Tabela cabecalho={['Nome', 'E-mail', 'Perfil', 'Situação']}>
           {consulta.data.map((u) => (
-            <tr key={u.id} className="hover:bg-glace">
+            <tr key={u.id} className="hover:bg-fundo">
               <td className="px-4 py-3">
-                <button className="text-left font-bold text-amora hover:underline" onClick={() => setPainel({ usuario: u })}>
+                <button className="text-left font-bold text-botao hover:underline" onClick={() => setPainel({ usuario: u })}>
                   {u.nome}
                 </button>
-                {u.id === eu?.id && <span className="ml-2 text-sm text-ameixa-suave">(você)</span>}
+                {u.id === eu?.id && <span className="ml-2 text-sm text-tinta-suave">(você)</span>}
               </td>
               <td className="px-4 py-3">{u.email}</td>
               <td className="px-4 py-3">{NOME_PERFIL[u.perfil]}</td>
