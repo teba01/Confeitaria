@@ -146,3 +146,11 @@ export class ListarProdutosDto extends ParametrosListagemDto {
   @IsUUID('4', { message: 'Categoria inválida.' })
   idCategoria?: string;
 }
+
+/** Foto do produto em data URL. O navegador reduz a foto antes de enviar. */
+export class ImagemProdutoDto {
+  @ApiProperty({ example: 'data:image/jpeg;base64,/9j/4AAQ...', description: 'JPG, PNG ou WebP, até 1,5 MB' })
+  @IsString({ message: 'Envie a foto.' })
+  @MaxLength(2_200_000, { message: 'A foto é grande demais (máximo 1,5 MB).' })
+  imagem: string;
+}

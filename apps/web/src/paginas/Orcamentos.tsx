@@ -15,6 +15,7 @@ import type {
   TipoPersonalizacao,
 } from '../api/tipos';
 import { FormularioBase } from '../componentes/FormularioBase';
+import { FotoProduto } from '../componentes/FotoProduto';
 import {
   Aviso,
   Botao,
@@ -607,8 +608,9 @@ function DetalheOrcamento({ id, aoEditar, aoAbrir, aoAvisar }: { id: string; aoE
 
       <ul className="divide-y divide-linha rounded-xl border border-linha bg-superficie">
         {o.itens.map((i) => (
-          <li key={i.id} className="flex justify-between gap-3 px-4 py-3">
-            <span>
+          <li key={i.id} className="flex items-start justify-between gap-3 px-4 py-3">
+            <FotoProduto produto={i.variacao.produto} tamanho="size-14" />
+            <span className="flex-1">
               <span className="font-bold">{quantidade(i.quantidade)} × {i.variacao.produto.nome}</span> <span className="text-tinta-suave">· {i.variacao.nome}</span>
               <span className="numeros block text-sm text-tinta-suave">{moeda(i.preco_unitario)} cada</span>
               {i.personalizacoes.map((p) => (

@@ -24,6 +24,7 @@ import {
 import { useCategorias } from '../hooks/apoio';
 import { useGravacao, useListagem } from '../hooks/listagem';
 import { lerNumero, moeda, paraCampo } from '../utils/formatos';
+import { FotoProduto, SecaoFotoProduto } from '../componentes/FotoProduto';
 
 /** Linha de variação no formulário de criação. */
 interface LinhaVariacao {
@@ -195,6 +196,8 @@ function EdicaoProduto({ idProduto, aoConcluir }: { idProduto: string; aoConclui
 
   return (
     <div className="space-y-8">
+      <SecaoFotoProduto produto={produto} />
+
       <section>
         <h3 className="mb-1 font-titulo text-lg font-bold">Tamanhos e preços</h3>
         <p className="mb-2 text-sm text-tinta-suave">
@@ -272,6 +275,8 @@ export function Produtos() {
           <ul className="divide-y divide-linha overflow-hidden rounded-xl border border-linha bg-superficie">
             {dados.itens.map((p) => (
               <li key={p.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex min-w-0 items-center gap-4">
+                <FotoProduto produto={p} />
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-baseline gap-x-3">
                     {podeEditar ? (
@@ -285,6 +290,7 @@ export function Produtos() {
                     {p.status === 'INATIVO' && <SeloStatus status={p.status} />}
                   </div>
                   <p className="text-sm text-tinta-suave">{p.categoria.nome} · vendido por {p.unidade_venda}</p>
+                </div>
                 </div>
                 <div className="flex flex-wrap gap-2 sm:justify-end">
                   {p.variacoes

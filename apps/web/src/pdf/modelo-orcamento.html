@@ -14,7 +14,8 @@
 
   Blocos (aparecem só quando há conteúdo):
     {{#itens}} ... {{/itens}}  repete para cada produto, com:
-        {{produto}} {{variacao}} {{quantidade}} {{precoUnitario}} {{totalItem}}
+        {{imagem}} (foto, use dentro de {{#imagem}}...{{/imagem}}) {{produto}} {{variacao}}
+        {{quantidade}} {{precoUnitario}} {{totalItem}}
         {{#personalizacoes}} {{tipo}} {{descricao}} {{valor}} {{/personalizacoes}}
     {{#temDesconto}} {{#temEntrega}} {{#temValorEntrega}} {{#temPagamento}}
     {{#temObservacoes}} {{#clienteTelefone}} {{#clienteEndereco}}
@@ -52,7 +53,10 @@
   table { width: 100%; border-collapse: collapse; }
   thead th { text-align: left; font-size: 11px; color: #7a5c5b; font-weight: 700; padding: 8px 10px; border-bottom: 2px solid #ce8984; }
   thead th.num, td.num { text-align: right; white-space: nowrap; }
+  td.num { vertical-align: middle; }
   td { padding: 12px 10px; border-bottom: 1px solid #eedfda; vertical-align: top; }
+  .item { display: flex; align-items: center; gap: 14px; }
+  .foto { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
   .produto { font-weight: 700; font-size: 14px; }
   .variacao { color: #7a5c5b; }
   .personalizacao { color: #7a5c5b; font-size: 12px; margin-top: 2px; }
@@ -112,8 +116,13 @@
       {{#itens}}
       <tr>
         <td>
-          <div class="produto">{{produto}} <span class="variacao">· {{variacao}}</span></div>
-          {{#personalizacoes}}<div class="personalizacao">{{tipo}}: {{descricao}} {{valor}}</div>{{/personalizacoes}}
+          <div class="item">
+            {{#imagem}}<img class="foto" src="{{imagem}}" crossorigin="anonymous" alt="">{{/imagem}}
+            <div>
+              <div class="produto">{{produto}} <span class="variacao">· {{variacao}}</span></div>
+              {{#personalizacoes}}<div class="personalizacao">{{tipo}}: {{descricao}} {{valor}}</div>{{/personalizacoes}}
+            </div>
+          </div>
         </td>
         <td class="num">{{quantidade}}</td>
         <td class="num">{{precoUnitario}}</td>

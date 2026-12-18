@@ -1,8 +1,10 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Put, Query, Res } from '@nestjs/common';
+import { SkipThrottle } from '@nestjs/throttler';
+import type { Response } from 'express';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { PerfilUsuario } from '@prisma/client';
-import { Perfis } from '../auth/decorators';
-import { AtualizarProdutoDto, AtualizarVariacaoDto, CriarProdutoDto, ListarProdutosDto, VariacaoDto } from './dto/produto.dto';
+import { Perfis, Publico } from '../auth/decorators';
+import { AtualizarProdutoDto, AtualizarVariacaoDto, CriarProdutoDto, ImagemProdutoDto, ListarProdutosDto, VariacaoDto } from './dto/produto.dto';
 import { ProdutosService } from './produtos.service';
 
 /**
@@ -19,6 +21,42 @@ export class ProdutosController {
   @ApiOperation({ summary: 'Listar produtos com variações' })
   listar(@Query() parametros: ListarProdutosDto) {
     return this.produtos.listar(parametros);
+  }
+
+  /**
+   * Foto do produto. Pública (é a foto do cardápio) para poder ser usada em <img>,
+   * que não envia o token. Cache longo: a tela pede com ?v=<data da foto>,
+   * então uma foto nova muda o endereço.
+   */
+  @Publico()
+  @SkipThrottle()
+  @Get(':id/imagem')
+  @ApiOperation({ summary: 'Foto do produto (pública, com cache)' })
+  async imagem(@Param('id', ParseUUIDPipe) id: string, @Res() resposta: Response) {
+    const imagem = await this.produtos.buscarImagem(id);
+    resposta
+      .set({
+        'Content-Type': imagem.tipo,
+        'Cache-Control': 'public, max-age=31536000, immutable',
+        'Cross-Origin-Resource-Policy': 'cross-origin',
+        'X-Content-Type-Options': 'nosniff',
+      })
+      .send(Buffer.from(imagem.conteudo));
+  }
+
+  @Perfis(PerfilUsuario.ADMINISTRADOR)
+  @Put(':id/imagem')
+  @ApiOperation({ summary: 'Enviar ou trocar a foto do produto' })
+  salvarImagem(@Param('id', ParseUUIDPipe) id: string, @Body() dados: ImagemProdutoDto) {
+    return this.produtos.salvarImagem(id, dados.imagem);
+  }
+
+  @Perfis(PerfilUsuario.ADMINISTRADOR)
+  @Delete(':id/imagem')
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Remover a foto do produto' })
+  async removerImagem(@Param('id', ParseUUIDPipe) id: string) {
+    await this.produtos.removerImagem(id);
   }
 
   @Get(':id')

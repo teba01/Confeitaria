@@ -96,6 +96,11 @@ export class FiltroExcecoes implements ExceptionFilter {
       };
     }
 
+    // Corpo da requisição acima do limite (ex.: foto grande demais), barrado antes do Nest.
+    if (typeof excecao === 'object' && excecao !== null && (excecao as { type?: string }).type === 'entity.too.large') {
+      return { ...base, statusCode: HttpStatus.PAYLOAD_TOO_LARGE, erro: 'ErroValidacao', mensagem: 'O envio é grande demais. Se for uma foto, use uma imagem menor.' };
+    }
+
     const mensagemTrigger = extrairMensagemTrigger(excecao);
     if (mensagemTrigger) {
       // Exceção levantada por trigger: a mensagem já foi escrita em português no SQL.

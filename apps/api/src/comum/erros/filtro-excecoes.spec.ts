@@ -8,6 +8,12 @@ import { ehViolacaoUnicidade, extrairMensagemTrigger } from './prisma-erros';
 describe('FiltroExcecoes', () => {
   const filtro = new FiltroExcecoes();
 
+  it('envio grande demais vira 413 com mensagem clara', () => {
+    const r = filtro.montarResposta(Object.assign(new Error('request entity too large'), { type: 'entity.too.large', status: 413 }), '/produtos/x/imagem');
+    expect(r.statusCode).toBe(413);
+    expect(r.mensagem).toContain('grande demais');
+  });
+
   it('converte erro de negócio no status e mensagem do próprio erro', () => {
     const resposta = filtro.montarResposta(new ErroRegraNegocio('Orçamento vencido não pode ser aprovado.'), '/x');
     expect(resposta.statusCode).toBe(HttpStatus.UNPROCESSABLE_ENTITY);

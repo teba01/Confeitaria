@@ -1,5 +1,6 @@
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
 import { Logger } from 'nestjs-pino';
@@ -13,8 +14,11 @@ import { AppModule } from './app.module';
  * testar todas as rotas pelo navegador.
  */
 async function iniciar(): Promise<void> {
-  const app = await NestFactory.create(AppModule, { bufferLogs: true });
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { bufferLogs: true });
   app.useLogger(app.get(Logger));
+
+  // Corpo JSON de até 3 MB: comporta a foto do produto (até 1,5 MB, em base64).
+  app.useBodyParser('json', { limit: '3mb' });
 
   // Cabeçalhos de segurança HTTP.
   app.use(helmet());

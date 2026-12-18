@@ -13,11 +13,16 @@ import {
   ListarProdutosDto,
   VariacaoDto,
 } from './dto/produto.dto';
+import { lerImagem } from './imagem';
 
-/** Relações devolvidas com o produto: categoria e variações (mais barata primeiro). */
+/**
+ * Relações devolvidas com o produto: categoria, variações (mais barata primeiro)
+ * e só a DATA da foto (os bytes vêm por GET /produtos/:id/imagem, com cache).
+ */
 const RELACOES = {
   categoria: { select: { id: true, nome: true } },
   variacoes: { orderBy: [{ status: 'asc' }, { preco_venda: 'asc' }] },
+  imagem: { select: { atualizado_em: true } },
 } satisfies Prisma.ProdutoInclude;
 
 /** Produto como devolvido pela API. */
@@ -152,6 +157,38 @@ export class ProdutosService {
    * @throws ErroRegraNegocio ao inativar a última variação ativa de um produto ativo
    * @throws ErroConflito se o novo nome já existir no produto
    */
+  /**
+   * Guarda (ou troca) a foto do produto.
+   * @param dataUrl - Foto em "data:image/...;base64,..." (JPG, PNG ou WebP, até 1,5 MB)
+   * @throws ErroNaoEncontrado se o produto não existir
+   * @throws ErroValidacao se o arquivo não for uma foto válida
+   */
+  async salvarImagem(id: string, dataUrl: string): Promise<ProdutoCompleto> {
+    await this.buscarPorId(id);
+    const { tipo, conteudo } = lerImagem(dataUrl);
+    await this.prisma.produtoImagem.upsert({
+      where: { id_produto: id },
+      create: { id_produto: id, tipo, conteudo, tamanho: conteudo.length },
+      update: { tipo, conteudo, tamanho: conteudo.length },
+    });
+    return this.buscarPorId(id);
+  }
+
+  /**
+   * Bytes da foto, para exibir.
+   * @throws ErroNaoEncontrado se o produto não tiver foto
+   */
+  async buscarImagem(id: string): Promise<{ tipo: string; conteudo: Uint8Array }> {
+    const imagem = await this.prisma.produtoImagem.findUnique({ where: { id_produto: id }, select: { tipo: true, conteudo: true } });
+    if (!imagem) throw new ErroNaoEncontrado('Este produto não tem foto.');
+    return imagem;
+  }
+
+  /** Remove a foto do produto (se não tiver, não faz nada). */
+  async removerImagem(id: string): Promise<void> {
+    await this.prisma.produtoImagem.deleteMany({ where: { id_produto: id } });
+  }
+
   async atualizarVariacao(idProduto: string, idVariacao: string, dados: AtualizarVariacaoDto): Promise<ProdutoVariacao> {
     const produto = await this.buscarPorId(idProduto);
     const variacao = produto.variacoes.find((v) => v.id === idVariacao);

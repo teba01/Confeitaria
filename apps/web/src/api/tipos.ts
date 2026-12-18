@@ -91,6 +91,8 @@ export interface Produto {
   status: Status;
   categoria: { id: string; nome: string };
   variacoes: Variacao[];
+  /** Só a data da foto; a imagem vem de GET /produtos/:id/imagem. */
+  imagem: { atualizado_em: string } | null;
 }
 
 // ---------------------------------------------------------------------------
@@ -194,7 +196,7 @@ export interface ItemOrcamento {
     id: string;
     nome: string;
     status: Status;
-    produto: { id: string; codigo: string; nome: string; unidade_venda: string; status: Status };
+    produto: { id: string; codigo: string; nome: string; unidade_venda: string; status: Status; imagem: { atualizado_em: string } | null };
   };
   personalizacoes: PersonalizacaoOrcamento[];
 }

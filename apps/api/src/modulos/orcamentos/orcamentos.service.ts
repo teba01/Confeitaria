@@ -20,7 +20,7 @@ const DETALHE = {
   itens: {
     orderBy: { criado_em: 'asc' },
     include: {
-      variacao: { select: { id: true, nome: true, status: true, produto: { select: { id: true, codigo: true, nome: true, unidade_venda: true, status: true } } } },
+      variacao: { select: { id: true, nome: true, status: true, produto: { select: { id: true, codigo: true, nome: true, unidade_venda: true, status: true, imagem: { select: { atualizado_em: true } } } } } },
       personalizacoes: { orderBy: { criado_em: 'asc' } },
     },
   },

@@ -1,5 +1,6 @@
 import type { Orcamento } from '../api/tipos';
 import { dataDoDia, dataHora, moeda, NOME_PAGAMENTO, NOME_PERSONALIZACAO, quantidade, telefone } from '../utils/formatos';
+import { urlFotoProduto } from '../componentes/FotoProduto';
 import modelo from './modelo-orcamento.html?raw';
 import { DadosModelo, preencherModelo } from './preencher-modelo';
 
@@ -27,6 +28,7 @@ export function dadosDoModelo(o: Orcamento, enderecoLogo: string): DadosModelo {
     clienteTelefone: o.cliente.whatsapp || o.cliente.telefone ? telefone(o.cliente.whatsapp || o.cliente.telefone) : '',
     clienteEndereco: temEntrega ? '' : (o.cliente.endereco ?? ''),
     itens: o.itens.map((item) => ({
+      imagem: urlFotoProduto(item.variacao.produto) ?? '',
       produto: item.variacao.produto.nome,
       variacao: item.variacao.nome,
       quantidade: quantidade(item.quantidade),
