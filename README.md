@@ -8,7 +8,37 @@ Gestão de ingredientes, estoque, custos, orçamentos, pedidos, entregas, pagame
 
 ---
 
-## Estado atual: Fase 4 — Orçamentos e PDF para WhatsApp
+## Estado atual: Fase 3 — Ficha técnica e custo do produto
+
+| Entregue | Onde |
+| --- | --- |
+| Ficha técnica por tamanho/sabor: ingredientes e quantidades (na unidade de uso: g, ml, un) | Tela **Fichas e custos** → clicar no tamanho/sabor · `PUT /fichas-tecnicas/variacao/{id}` |
+| Rendimento: quantas unidades a receita rende (ex.: 50 docinhos), para o custo por unidade | idem |
+| Outros custos diretos: embalagem, caixa, topper, decoração, outros (Seção 11) | idem, seção "Outros custos" |
+| Custo calculado com o custo médio atual dos ingredientes: uma compra mais cara muda o custo na hora | `calculos-ficha.ts` |
+| Lucro e margem por tamanho/sabor pelo preço de tabela, com cor (prejuízo, abaixo de 30%, saudável) — **só o administrador vê** | Tela **Fichas e custos** · `GET /fichas-tecnicas/custos` |
+| Copiar a receita de outro sabor para ajustar | Editor da ficha → "Copiar a receita de outro produto" |
+| Histórico: salvar cria versão nova e guarda a anterior | Editor → "Versões anteriores" |
+| Aviso de ingrediente sem custo (sem compra registrada) | Lista e editor |
+| Atalho "Ficha técnica" em cada tamanho na tela de Produtos | Produtos → abrir produto |
+| 152 testes automatizados (130 API, 22 telas) | |
+
+**Garantias:** uma ficha ativa por tamanho/sabor (índice no banco; 8 salvamentos simultâneos deixam uma só); ingrediente repetido ou inativo é recusado; rendimento e quantidades maiores que zero; custo direto não negativo.
+
+### Roteiro de teste manual da Fase 3
+
+- [ ] Em **Compras**, registrar a compra de 2 ou 3 ingredientes (ex.: leite condensado, chocolate, forminhas) para eles terem custo.
+- [ ] Em **Fichas e custos**, clicar num sabor de "Brigadeiro tradicional" (aparece "Sem ficha").
+- [ ] Rendimento 50; ingredientes: leite condensado 395 g, chocolate 30 g; outro custo: Embalagem "Forminhas" R$ 5,00. O custo por unidade aparece enquanto digita.
+- [ ] Salvar: a lista mostra o custo, o lucro e a margem do sabor.
+- [ ] Abrir outro sabor e usar **Copiar a receita de outro produto**; trocar um ingrediente e salvar.
+- [ ] Registrar uma compra mais cara de um ingrediente da ficha: o custo do produto sobe na lista.
+- [ ] Salvar a mesma ficha de novo com outra quantidade: em "Versões anteriores" aparece a versão antiga.
+- [ ] Entrar com um usuário de **Produção**: vê "Fichas e custos" com o custo, mas sem lucro e margem. Usuário de **Entrega** não vê o menu.
+
+---
+
+## Fase 4 — Orçamentos e PDF para WhatsApp
 
 | Entregue | Onde |
 | --- | --- |

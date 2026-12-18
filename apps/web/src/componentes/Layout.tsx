@@ -1,6 +1,7 @@
 import {
   Boxes,
   CakeSlice,
+  ClipboardList,
   FileText,
   Carrot,
   Contact,
@@ -20,12 +21,16 @@ import { useSessao } from '../auth/sessao';
 import { NOME_PERFIL } from '../utils/formatos';
 import { AvisoVersaoNova } from './AvisoVersaoNova';
 
-/** Item do menu. `somenteAdmin` esconde para quem não é administrador. */
+/**
+ * Item do menu. `somenteAdmin` esconde para quem não é administrador;
+ * `semEntrega` esconde para o perfil de entrega (fica para administrador e produção).
+ */
 interface ItemMenu {
   caminho: string;
   rotulo: string;
   icone: ReactNode;
   somenteAdmin?: boolean;
+  semEntrega?: boolean;
 }
 
 /** Menu agrupado pelo jeito que a confeitaria trabalha. */
@@ -42,6 +47,7 @@ const GRUPOS: Array<{ titulo?: string; itens: ItemMenu[] }> = [
   {
     titulo: 'Produção',
     itens: [
+      { caminho: '/fichas', rotulo: 'Fichas e custos', icone: <ClipboardList className="size-5" />, semEntrega: true },
       { caminho: '/ingredientes', rotulo: 'Ingredientes', icone: <Carrot className="size-5" /> },
       { caminho: '/fornecedores', rotulo: 'Fornecedores', icone: <Truck className="size-5" /> },
       { caminho: '/categorias', rotulo: 'Categorias', icone: <Tags className="size-5" /> },
@@ -101,7 +107,7 @@ function ConteudoMenu() {
       </div>
       <nav className="flex-1 space-y-6 overflow-y-auto px-3" aria-label="Menu principal">
         {GRUPOS.map((grupo, i) => {
-          const itens = grupo.itens.filter((item) => !item.somenteAdmin || ehAdmin);
+          const itens = grupo.itens.filter((item) => (!item.somenteAdmin || ehAdmin) && (!item.semEntrega || usuario?.perfil !== 'ENTREGA'));
           if (itens.length === 0) return null;
           return (
             <div key={i}>

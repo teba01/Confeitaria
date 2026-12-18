@@ -151,6 +151,11 @@ function LinhaVariacaoExistente({ produto, variacao }: { produto: Produto; varia
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Etiqueta nome={variacao.nome} valor={moeda(variacao.preco_venda)} inativa={inativa} />
           <span className="flex gap-1">
+            {!inativa && (
+              <Link to={`/fichas?variacao=${variacao.id}`} className="rounded-lg px-2 py-1 text-sm font-bold text-botao hover:bg-rose-claro">
+                Ficha técnica
+              </Link>
+            )}
             <Botao variante="discreto" className="px-2 py-1" onClick={() => setEditando(true)}>Alterar preço</Botao>
             <Botao variante="discreto" className="px-2 py-1" carregando={alterar.isPending} onClick={() => void gravar({ status: inativa ? 'ATIVO' : 'INATIVO' })}>
               {inativa ? 'Voltar a vender' : 'Parar de vender'}

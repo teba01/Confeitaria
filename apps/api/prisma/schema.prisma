@@ -450,14 +450,40 @@ model FichaTecnica {
   criado_em     DateTime @default(now()) @db.Timestamptz(3)
   atualizado_em DateTime @updatedAt @db.Timestamptz(3)
 
-  variacao ProdutoVariacao    @relation(fields: [id_variacao], references: [id])
+  variacao ProdutoVariacao     @relation(fields: [id_variacao], references: [id])
   itens    FichaTecnicaItem[]
+  custos   FichaTecnicaCusto[]
 
   @@index([id_variacao])
   @@map("ficha_tecnica")
 }
 
 /// Ingrediente e quantidade (na unidade de consumo) de uma ficha técnica.
+/// Tipos de custo direto além dos ingredientes (Seção 11).
+enum TipoCustoFicha {
+  EMBALAGEM
+  CAIXA
+  TOPPER
+  DECORACAO
+  OUTROS
+}
+
+/// Custo direto da receita que não sai do estoque (Seção 11): embalagem,
+/// caixa, topper, decoração e outros. Valor em reais para a receita inteira.
+model FichaTecnicaCusto {
+  id        String         @id @default(uuid()) @db.Uuid
+  id_ficha  String         @db.Uuid
+  tipo      TipoCustoFicha
+  descricao String         @db.VarChar(120)
+  valor     Decimal        @db.Decimal(12, 2)
+  criado_em DateTime       @default(now()) @db.Timestamptz(3)
+
+  ficha FichaTecnica @relation(fields: [id_ficha], references: [id])
+
+  @@index([id_ficha])
+  @@map("ficha_tecnica_custo")
+}
+
 model FichaTecnicaItem {
   id             String   @id @default(uuid()) @db.Uuid
   id_ficha       String   @db.Uuid

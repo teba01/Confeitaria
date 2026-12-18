@@ -16,6 +16,7 @@ import { FornecedoresModule } from './modulos/fornecedores/fornecedores.module';
 import { ClientesModule } from './modulos/clientes/clientes.module';
 import { IngredientesModule } from './modulos/ingredientes/ingredientes.module';
 import { ProdutosModule } from './modulos/produtos/produtos.module';
+import { FichasModule } from './modulos/fichas/fichas.module';
 import { OrcamentosModule } from './modulos/orcamentos/orcamentos.module';
 import { EstoqueModule } from './modulos/estoque/estoque.module';
 
@@ -55,6 +56,7 @@ import { EstoqueModule } from './modulos/estoque/estoque.module';
     ProdutosModule,
     // Fase 2 — compras e estoque
     EstoqueModule,
+    FichasModule,
     OrcamentosModule,
   ],
   controllers: [SaudeController],

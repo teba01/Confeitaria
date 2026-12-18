@@ -6,6 +6,7 @@ import { Categorias } from './paginas/Categorias';
 import { Clientes } from './paginas/Clientes';
 import { Compras } from './paginas/Compras';
 import { Estoque } from './paginas/Estoque';
+import { Fichas } from './paginas/Fichas';
 import { Orcamentos } from './paginas/Orcamentos';
 import { Fornecedores } from './paginas/Fornecedores';
 import { Inicio } from './paginas/Inicio';
@@ -43,6 +44,7 @@ export function App() {
             <Route path="ingredientes" element={<Ingredientes />} />
             <Route path="fornecedores" element={<Fornecedores />} />
             <Route path="categorias" element={<Categorias />} />
+            <Route path="fichas" element={<Fichas />} />
             <Route path="compras" element={<Compras />} />
             <Route path="estoque" element={<Estoque />} />
             <Route path="usuarios" element={<Usuarios />} />

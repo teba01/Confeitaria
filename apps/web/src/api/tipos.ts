@@ -241,3 +241,64 @@ export interface Orcamento {
   orcamento_origem: { id: string; numero: string } | null;
   reutilizacoes: { id: string; numero: string }[];
 }
+
+// ---------------------------------------------------------------------------
+// Fase 3 — ficha técnica e custos
+// ---------------------------------------------------------------------------
+
+export type TipoCustoFicha = 'EMBALAGEM' | 'CAIXA' | 'TOPPER' | 'DECORACAO' | 'OUTROS';
+
+/** Custo calculado da ficha. Lucro e margem vêm null para quem não é administrador. */
+export interface CalculoFicha {
+  custoIngredientes: string;
+  custoDireto: string;
+  custoReceita: string;
+  custoUnitario: string;
+  lucro: string | null;
+  margem: number | null;
+}
+
+export interface FichaTecnica {
+  id: string;
+  rendimento: string;
+  observacoes: string | null;
+  ativa: boolean;
+  criado_em: string;
+  itens: {
+    id: string;
+    quantidade: string;
+    custo: string;
+    ingrediente: { id: string; codigo: string; nome: string; status: Status; custo_medio_atual: string; unidade_consumo: { sigla: string } };
+  }[];
+  custos: { id: string; tipo: TipoCustoFicha; descricao: string; valor: string }[];
+  calculo: CalculoFicha;
+  avisos: string[];
+}
+
+export interface FichaDaVariacao {
+  variacao: {
+    id: string;
+    nome: string;
+    preco_venda: string;
+    status: Status;
+    produto: { id: string; codigo: string; nome: string; unidade_venda: string };
+  };
+  ficha: FichaTecnica | null;
+}
+
+export interface LinhaCusto {
+  idVariacao: string;
+  variacao: string;
+  produto: { id: string; codigo: string; nome: string; categoria: { nome: string }; imagem: { atualizado_em: string } | null };
+  preco: string;
+  temFicha: boolean;
+  custoUnitario: string | null;
+  lucro: string | null;
+  margem: number | null;
+  avisos: string[];
+}
+
+export interface VisaoCustos {
+  linhas: LinhaCusto[];
+  totais: { variacoes: number; semFicha: number; margemMedia: number | null };
+}
