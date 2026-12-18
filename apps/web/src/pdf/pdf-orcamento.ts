@@ -117,8 +117,11 @@ export async function gerarPdfOrcamento(orcamento: Orcamento): Promise<File> {
       if (pagina > 0) pdf.addPage();
       pdf.addImage(fatia.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 210, (altura * 210) / tela.width);
     }
-    pdf.setProperties({ title: `Orçamento ${orcamento.numero}`, author: 'Deborah Longo Confeitaria' });
-    return new File([pdf.output('blob')], nomeArquivoPdf(orcamento.cliente.nome, orcamento.numero), { type: 'application/pdf' });
+    // O título do PDF é o nome do arquivo sem ".pdf": quem salva pelo visualizador
+    // (botão "Ver") recebe o mesmo nome do botão "Baixar".
+    const nome = nomeArquivoPdf(orcamento.cliente.nome, orcamento.numero);
+    pdf.setProperties({ title: nome.replace(/\.pdf$/, ''), author: 'Deborah Longo Confeitaria' });
+    return new File([pdf.output('blob')], nome, { type: 'application/pdf' });
   } finally {
     quadro.remove();
   }

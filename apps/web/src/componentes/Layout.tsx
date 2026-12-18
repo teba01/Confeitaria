@@ -18,6 +18,7 @@ import { ReactNode, useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useSessao } from '../auth/sessao';
 import { NOME_PERFIL } from '../utils/formatos';
+import { AvisoVersaoNova } from './AvisoVersaoNova';
 
 /** Item do menu. `somenteAdmin` esconde para quem não é administrador. */
 interface ItemMenu {
@@ -184,6 +185,7 @@ export function Layout() {
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-8">
         <Outlet />
       </main>
+      <AvisoVersaoNova />
     </div>
   );
 }
