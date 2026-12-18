@@ -30,7 +30,7 @@ https://claude.ai/artifact/YMXuwZDeTxWoejFYEEpKse
 | Código | GitHub `teba01/Confeitaria`, branch `main` |
 | API | https://confeitaria-api-8atn.onrender.com (Render, região Virginia, plano Free) — documentação em `/docs` |
 | Banco | Neon, projeto `confeitaria` (id `purple-wind-10756058`), região AWS US East 1, PostgreSQL 17 |
-| Telas | Vercel (a partir da etapa 1.3) |
+| Telas | https://confeitaria-steel.vercel.app (Vercel, projeto `confeitaria`, publica sozinho a cada envio ao GitHub) |
 
 Segredos (conexão do banco, chave JWT, senha do administrador) ficam só nas variáveis de ambiente do Render.
 
