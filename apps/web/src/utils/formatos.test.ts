@@ -78,3 +78,12 @@ describe('dataDoDia', () => {
     expect(dataDoDia('2026-12-24T00:00:00.000Z')).toBe('24/12/2026');
   });
 });
+
+describe('lerNumero com valores em reais', () => {
+  it('aceita 20,00, 1.250,00 e R$ 20,00', () => {
+    expect(lerNumero('20,00')).toBe(20);
+    expect(lerNumero('1.250,00')).toBe(1250);
+    expect(lerNumero('R$ 20,00')).toBe(20);
+    expect(lerNumero('R$ ')).toBeUndefined();
+  });
+});

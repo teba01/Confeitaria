@@ -77,7 +77,8 @@ export function telefone(digitos: string | null | undefined): string {
  * @example lerNumero('1.234,56') // => 1234.56
  */
 export function lerNumero(texto: string): number | undefined {
-  const limpo = texto.trim();
+  // Aceita o valor colado com "R$" e espaços (ex.: "R$ 20,00").
+  const limpo = texto.replace(/R\$/gi, '').replace(/\s/g, '');
   if (limpo === '') return undefined;
   const soMilhar = /^\d{1,3}(\.\d{3})+$/.test(limpo); // "1.000" = mil, não 1
   const normalizado = limpo.includes(',') || soMilhar ? limpo.replace(/\./g, '').replace(',', '.') : limpo;
