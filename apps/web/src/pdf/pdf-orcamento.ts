@@ -9,7 +9,7 @@ import { DadosModelo, preencherModelo } from './preencher-modelo';
  * 1. carrega o modelo (modelo-orcamento.html, dentro do projeto);
  * 2. preenche com os dados do orçamento;
  * 3. desenha a página num quadro invisível e converte em PDF A4;
- * 4. devolve um arquivo "ORC-000125.pdf" para ver, baixar ou enviar.
+ * 4. devolve um arquivo "Nome do Cliente - ORC-000125.pdf" para ver, baixar ou enviar.
  *
  * Tudo roda no navegador: o servidor gratuito não precisa de um Chrome.
  */
@@ -57,6 +57,18 @@ export function dadosDoModelo(o: Orcamento, enderecoLogo: string): DadosModelo {
   };
 }
 
+/**
+ * Nome do arquivo do PDF: nome do cliente + número do orçamento.
+ * Tira os caracteres que o Windows/celular não aceitam em nome de arquivo.
+ * O número fica no nome para dois orçamentos do mesmo cliente não se confundirem.
+ *
+ * @example nomeArquivoPdf('Joana Prado', 'ORC-000041') // => 'Joana Prado - ORC-000041.pdf'
+ */
+export function nomeArquivoPdf(cliente: string, numero: string): string {
+  const nome = cliente.replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+  return nome ? `${nome} - ${numero}.pdf` : `${numero}.pdf`;
+}
+
 /** Espera imagens e fontes do quadro carregarem (com limite, para nunca travar). */
 async function esperarCarregar(documento: Document) {
   const imagens = Array.from(documento.images).map((img) =>
@@ -68,7 +80,7 @@ async function esperarCarregar(documento: Document) {
 
 /**
  * Gera o PDF do orçamento.
- * @returns arquivo pronto para compartilhar/baixar, nomeado com o número (ex.: ORC-000125.pdf)
+ * @returns arquivo pronto para compartilhar/baixar (ex.: "Joana Prado - ORC-000125.pdf")
  */
 export async function gerarPdfOrcamento(orcamento: Orcamento): Promise<File> {
   // Bibliotecas carregadas só quando alguém gera um PDF (deixa o site leve).
@@ -104,7 +116,7 @@ export async function gerarPdfOrcamento(orcamento: Orcamento): Promise<File> {
       pdf.addImage(fatia.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 210, (altura * 210) / tela.width);
     }
     pdf.setProperties({ title: `Orçamento ${orcamento.numero}`, author: 'Deborah Longo Confeitaria' });
-    return new File([pdf.output('blob')], `${orcamento.numero}.pdf`, { type: 'application/pdf' });
+    return new File([pdf.output('blob')], nomeArquivoPdf(orcamento.cliente.nome, orcamento.numero), { type: 'application/pdf' });
   } finally {
     quadro.remove();
   }

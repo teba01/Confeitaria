@@ -18,7 +18,7 @@ Gestão de ingredientes, estoque, custos, orçamentos, pedidos, entregas, pagame
 | Aprovar → cria o pedido PED-000001 com os mesmos itens (não baixa estoque) | Detalhe → **Aprovar** |
 | Cancelar com motivo → auditoria que o banco não deixa alterar nem apagar | Detalhe → **Cancelar** |
 | Reutilizar vencido: escolhe os itens, novo número e validade, **preços de hoje** | Detalhe → **Reutilizar** |
-| PDF a partir do modelo `apps/web/src/pdf/modelo-orcamento.html` (troque pelo modelo da confeitaria mantendo os `{{campos}}`) | Detalhe → **Gerar PDF** |
+| PDF "Nome do Cliente - ORC-000001.pdf" a partir do modelo `apps/web/src/pdf/modelo-orcamento.html` (troque pelo modelo da confeitaria mantendo os `{{campos}}`) | Detalhe → **Gerar PDF** |
 | Envio no WhatsApp: no celular anexa o PDF direto; no computador baixa o PDF e abre a conversa do cliente com a mensagem pronta | **Enviar no WhatsApp** |
 | 134 testes automatizados (116 API, 18 telas) | |
 
