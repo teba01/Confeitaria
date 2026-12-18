@@ -185,7 +185,7 @@ export class IngredientesService {
     } else {
       if (quantidadeInformada === undefined) {
         throw new ErroValidacao(
-          `Informe quantos(as) ${consumo.nome.toLowerCase()}(s) vêm em 1 ${compra.nome.toLowerCase()} (quantidadePorEmbalagem).`,
+          `Informe quantos(as) ${consumo.nome.toLowerCase()}(s) vêm em 1 ${compra.nome.toLowerCase()}.`,
         );
       }
       quantidade = new Prisma.Decimal(quantidadeInformada);

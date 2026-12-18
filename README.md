@@ -8,7 +8,47 @@ Gestão de ingredientes, estoque, custos, orçamentos, pedidos, entregas, pagame
 
 ---
 
-## Estado atual: Etapa 1.2 — Cadastros
+## Estado atual: Etapa 1.3 — Telas (frontend)
+
+As telas ficam em `apps/web` (React + Vite + Tailwind) e são publicadas na Vercel.
+
+| Tela | O que faz |
+| --- | --- |
+| Entrar | Login com e-mail e senha |
+| Início | Atalhos e totais de produtos, clientes, ingredientes e fornecedores |
+| Produtos | Lista com as etiquetas de preço de cada tamanho; cadastro com vários tamanhos; alterar preço, parar de vender um tamanho |
+| Clientes / Fornecedores | Lista com busca (inclusive por telefone), cadastro, edição, inativar |
+| Ingredientes | Cadastro com unidade de compra e de uso; conversão kg→g e L→ml automática; estoque abaixo do mínimo em vermelho |
+| Categorias | As duas listas lado a lado, com renomear e inativar |
+| Usuários | Somente administrador: criar, mudar perfil, inativar |
+| Minha senha | Troca da própria senha |
+
+**Aparência:** todas as cores e fontes ficam em `apps/web/src/estilos.css` (bloco `@theme`). Trocar ali muda o sistema inteiro.
+
+**Rodar as telas no computador** (com a API local já rodando):
+
+```bash
+cd apps/web
+cp .env.example .env     # VITE_API_URL=http://localhost:3000
+npm run dev              # abre em http://localhost:5173
+```
+
+### Roteiro de teste manual da etapa 1.3
+
+- [ ] Entrar com e-mail ou senha errados mostra "E-mail ou senha incorretos."
+- [ ] Entrar com o administrador abre o Início com os totais.
+- [ ] Em Categorias, criar "Embalagens" (ingrediente) e "Doces" (produto).
+- [ ] Em Ingredientes, cadastrar "Farinha de trigo" comprada em kg e usada em g: aparece "1 kg = 1.000 g. O sistema calcula sozinho."
+- [ ] Cadastrar "Caixa para bolo" comprada em cx e usada em un, sem quantidade: aparece o aviso pedindo a quantidade.
+- [ ] Em Produtos, cadastrar "Torta de limão" com os tamanhos Pequena (65,90) e Grande (1.120,00): as etiquetas mostram R$ 65,90 e R$ 1.120,00.
+- [ ] Abrir um produto com um único tamanho e clicar em "Parar de vender": aparece o aviso de que é a única variação ativa.
+- [ ] Em Clientes, cadastrar com WhatsApp `(21) 99876-5432` e buscar por `99876`.
+- [ ] No celular, o menu abre pelo botão ☰ e as telas cabem sem rolar para o lado.
+- [ ] Entrar com um usuário de perfil Produção: o menu não mostra Usuários e os produtos não têm botão de cadastro.
+
+---
+
+## Etapa 1.2 — Cadastros
 
 | Entregue na etapa 1.2 | Rotas |
 | --- | --- |

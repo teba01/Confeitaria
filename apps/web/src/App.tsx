@@ -1,0 +1,52 @@
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { useSessao } from './auth/sessao';
+import { Layout } from './componentes/Layout';
+import { Carregando } from './componentes/ui';
+import { Categorias } from './paginas/Categorias';
+import { Clientes } from './paginas/Clientes';
+import { Fornecedores } from './paginas/Fornecedores';
+import { Inicio } from './paginas/Inicio';
+import { Ingredientes } from './paginas/Ingredientes';
+import { Login } from './paginas/Login';
+import { MinhaConta } from './paginas/MinhaConta';
+import { Produtos } from './paginas/Produtos';
+import { Usuarios } from './paginas/Usuarios';
+
+/**
+ * Rotas das telas. Sem login, qualquer endereço leva para /entrar.
+ * Para adicionar uma tela: crie em src/paginas e registre aqui e no menu (Layout.tsx).
+ */
+export function App() {
+  const { usuario, carregando } = useSessao();
+
+  if (carregando) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <Carregando texto="Abrindo o sistema…" />
+      </div>
+    );
+  }
+
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/entrar" element={<Login />} />
+        {usuario ? (
+          <Route element={<Layout />}>
+            <Route index element={<Inicio />} />
+            <Route path="produtos" element={<Produtos />} />
+            <Route path="clientes" element={<Clientes />} />
+            <Route path="ingredientes" element={<Ingredientes />} />
+            <Route path="fornecedores" element={<Fornecedores />} />
+            <Route path="categorias" element={<Categorias />} />
+            <Route path="usuarios" element={<Usuarios />} />
+            <Route path="minha-conta" element={<MinhaConta />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Route>
+        ) : (
+          <Route path="*" element={<Navigate to="/entrar" replace />} />
+        )}
+      </Routes>
+    </BrowserRouter>
+  );
+}

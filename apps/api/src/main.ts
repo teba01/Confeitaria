@@ -19,8 +19,13 @@ async function iniciar(): Promise<void> {
   // Cabeçalhos de segurança HTTP.
   app.use(helmet());
 
-  // Só o frontend configurado pode chamar a API pelo navegador.
-  app.enableCors({ origin: process.env.FRONTEND_URL ?? 'http://localhost:5173' });
+  // Só os endereços do frontend configurados podem chamar a API pelo navegador.
+  // FRONTEND_URL aceita vários, separados por vírgula (ex.: Vercel + local).
+  const origens = (process.env.FRONTEND_URL ?? 'http://localhost:5173')
+    .split(',')
+    .map((origem) => origem.trim().replace(/\/$/, ''))
+    .filter(Boolean);
+  app.enableCors({ origin: origens });
 
   // Valida todo corpo de requisição contra o DTO:
   // - whitelist: descarta campos que o DTO não declara;
