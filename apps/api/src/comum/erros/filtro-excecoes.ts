@@ -16,6 +16,8 @@ import { ehErroPrisma, extrairMensagemTrigger } from './prisma-erros';
 export function traduzirMensagemValidacao(mensagem: string): string {
   const campoExtra = /^property (.+) should not exist$/.exec(mensagem);
   if (campoExtra) return `Campo não permitido: ${campoExtra[1]}.`;
+  if (/^Validation failed \(uuid/.test(mensagem)) return 'Identificador inválido.';
+  if (/^Validation failed \(boolean/.test(mensagem)) return 'Use true ou false.';
   return mensagem;
 }
 
@@ -89,7 +91,7 @@ export class FiltroExcecoes implements ExceptionFilter {
         ...base,
         statusCode: status,
         erro: status === HttpStatus.BAD_REQUEST ? 'ErroValidacao' : excecao.name,
-        mensagem: Array.isArray(mensagens) ? 'Dados inválidos.' : String(mensagens),
+        mensagem: Array.isArray(mensagens) ? 'Dados inválidos.' : traduzirMensagemValidacao(String(mensagens)),
         detalhes: Array.isArray(mensagens) ? mensagens.map(traduzirMensagemValidacao) : undefined,
       };
     }

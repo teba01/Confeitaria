@@ -36,6 +36,11 @@ describe('FiltroExcecoes', () => {
     expect(filtro.montarResposta(erro, '/usuarios').detalhes).toEqual(['Campo não permitido: admin.']);
   });
 
+  it('traduz o aviso de identificador inválido na URL', () => {
+    const erro = new BadRequestException('Validation failed (uuid is expected)');
+    expect(filtro.montarResposta(erro, '/produtos/abc').mensagem).toBe('Identificador inválido.');
+  });
+
   it('traduz UNIQUE violado do banco em 409 sem expor nomes de colunas', () => {
     const erro = Object.assign(new Error('Unique constraint failed on the fields: (`email`)'), {
       code: 'P2002',

@@ -10,6 +10,12 @@ import { PrismaModule } from './comum/prisma/prisma.module';
 import { SaudeController } from './comum/saude/saude.controller';
 import { AuthModule } from './modulos/auth/auth.module';
 import { UsuariosModule } from './modulos/usuarios/usuarios.module';
+import { UnidadesModule } from './modulos/unidades/unidades.module';
+import { CategoriasModule } from './modulos/categorias/categorias.module';
+import { FornecedoresModule } from './modulos/fornecedores/fornecedores.module';
+import { ClientesModule } from './modulos/clientes/clientes.module';
+import { IngredientesModule } from './modulos/ingredientes/ingredientes.module';
+import { ProdutosModule } from './modulos/produtos/produtos.module';
 
 /**
  * Módulo raiz: junta configuração, logs, banco, segurança e os módulos de negócio.
@@ -38,6 +44,13 @@ import { UsuariosModule } from './modulos/usuarios/usuarios.module';
     CodigosModule,
     AuthModule,
     UsuariosModule,
+    // Etapa 1.2 — cadastros
+    UnidadesModule,
+    CategoriasModule,
+    FornecedoresModule,
+    ClientesModule,
+    IngredientesModule,
+    ProdutosModule,
   ],
   controllers: [SaudeController],
   providers: [

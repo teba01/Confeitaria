@@ -8,7 +8,54 @@ Gestão de ingredientes, estoque, custos, orçamentos, pedidos, entregas, pagame
 
 ---
 
-## Estado atual: Etapa 1.1 — Banco de dados, códigos e login
+## Estado atual: Etapa 1.2 — Cadastros
+
+| Entregue na etapa 1.2 | Rotas |
+| --- | --- |
+| Unidades de medida e conversões (consulta) | `GET /unidades`, `GET /unidades/conversoes` |
+| Categorias de ingrediente e de produto | `/categorias-ingrediente`, `/categorias-produto` |
+| Fornecedores (código FOR automático) | `/fornecedores` |
+| Clientes (código CLI automático, busca por telefone) | `/clientes` |
+| Ingredientes e materiais (código ING, conversão automática kg→g, L→ml) | `/ingredientes` |
+| Produtos com variações de preço (código PRO) | `/produtos`, `/produtos/{id}/variacoes` |
+| 81 testes automatizados no total | arquivos `*.spec.ts` |
+
+**Quem pode fazer o quê:**
+
+| Cadastro | Consultar | Criar e alterar |
+| --- | --- | --- |
+| Categorias de ingrediente, fornecedores, ingredientes | Todos | Administrador e Produção |
+| Categorias de produto, produtos, variações e preços | Todos | Administrador |
+| Clientes | Todos | Administrador |
+| Usuários | Administrador | Administrador |
+
+**Regras aplicadas:** nada é excluído (tudo é inativado, campo `status`); categoria com itens ativos não pode ser inativada; produto ativo precisa de ao menos uma variação ativa; unidades de um ingrediente não mudam depois que houver movimentação de estoque; 1 kg sempre equivale a 1000 g.
+
+Próxima etapa (1.3): telas de login e cadastros, publicadas na Vercel.
+
+### Roteiro de teste manual da etapa 1.2 (Swagger em `/docs`)
+
+- [ ] `GET /unidades` lista 10 unidades.
+- [ ] Criar a categoria de ingrediente "Ovos e laticínios"; repetir com "OVOS E LATICÍNIOS" responde **409**.
+- [ ] Criar a categoria de produto "Bolos".
+- [ ] Criar fornecedor com telefone `(11) 3333-4444`: o código começa com `FOR-` e o telefone é guardado só com números.
+- [ ] Criar cliente com WhatsApp `(11) 98765-4321`; buscar `GET /clientes?busca=98765-4321` encontra o cliente.
+- [ ] Cliente com WhatsApp `1234` responde **400** com a regra do telefone.
+- [ ] Ingrediente "Ovo": compra `pl`, consumo `un`, `quantidadePorEmbalagem` 30 → código `ING-...`.
+- [ ] Ingrediente "Chocolate": compra `kg`, consumo `g`, sem quantidade → o sistema preenche **1000**.
+- [ ] Ingrediente com compra `pl` e sem quantidade responde **400** pedindo a quantidade.
+- [ ] Ingrediente com compra `kg`, consumo `g` e quantidade 500 responde **400** (1 kg sempre equivale a 1000 g).
+- [ ] Inativar a categoria "Ovos e laticínios" responde **422** (há ingredientes ativos nela).
+- [ ] Produto "Bolo de chocolate" com variações 1 kg (R$ 90), 2 kg (R$ 150) e 3 kg (R$ 210) → código `PRO-...`.
+- [ ] Produto sem variações responde **400**.
+- [ ] Adicionar de novo a variação "1 kg" responde **409**.
+- [ ] Alterar o preço de "1 kg" para 95.50 funciona; 95.555 responde **400** (máximo de 2 casas).
+- [ ] Inativar a única variação ativa de um produto responde **422**.
+- [ ] Com um usuário de perfil Produção: criar ingrediente funciona; alterar preço de produto responde **403**.
+
+---
+
+## Etapa 1.1 — Banco de dados, códigos e login
 
 | Entregue nesta etapa | Onde está |
 | --- | --- |
@@ -21,8 +68,6 @@ Gestão de ingredientes, estoque, custos, orçamentos, pedidos, entregas, pagame
 | Cadastro de usuários | `apps/api/src/modulos/usuarios/` |
 | Verificação de saúde (API + banco) | `apps/api/src/comum/saude/` |
 | 46 testes automatizados | arquivos `*.spec.ts` |
-
-Próxima etapa (1.2): cadastros de categorias, fornecedores, clientes, ingredientes, produtos e variações.
 
 ---
 
@@ -89,7 +134,7 @@ cd apps/api
 npm test
 ```
 
-Resultado esperado: **46 testes passando**, em 6 arquivos. Os testes não usam o banco real.
+Resultado esperado: **81 testes passando**, em 11 arquivos. Os testes não usam o banco real.
 
 ## 6. Rodar a API e testar pelo navegador
 
