@@ -8,7 +8,32 @@ Gestão de ingredientes, estoque, custos, orçamentos, pedidos, entregas, pagame
 
 ---
 
-## Estado atual: Fase 5 — Pedidos, produção, entregas e pagamentos
+## Estado atual: Relatório de vendas e lucro (Fase 6 em espera)
+
+O restante da Fase 6 (comparação de lucro por produto, alertas, página inicial com resumo) fica para depois do cadastro real, a pedido da confeitaria.
+
+| Entregue | Onde |
+| --- | --- |
+| Vendas e lucro por período, pela data de entrega: faturamento, recebido, a receber, custos, lucro, margem e ticket médio | Menu **Vendas e lucro** (administrador) · `GET /relatorios/vendas?de=&ate=` |
+| Períodos prontos (este mês, mês passado, últimos 30 dias, este ano) ou datas à escolha | idem |
+| De onde vem o custo: ingredientes, embalagem, material, transporte, taxas | idem |
+| Lista dos pedidos com resultado (congelado, prévia ou sem custo ainda) e link para o pedido | idem |
+| Baixar planilha (abre no Excel em português) | Botão **Baixar planilha** |
+| 164 testes automatizados (141 API, 23 telas) | |
+
+**Como as contas são feitas:** pedidos cancelados ficam fora; pedidos finalizados entram com o lucro congelado; pedidos em andamento entram com o lucro previsto pelos custos já lançados; pedidos que ainda não entraram em produção entram no faturamento, mas ficam fora do custo e do lucro (ainda não têm custo).
+
+### Roteiro de teste manual
+
+- [ ] Abrir **Vendas e lucro**: aparecem os números do mês.
+- [ ] Conferir com um pedido finalizado: o lucro dele na lista é o mesmo da tela do pedido.
+- [ ] Trocar para **Mês passado** e para um período escolhido.
+- [ ] **Baixar planilha** e abrir no Excel: acentos e valores com vírgula corretos.
+- [ ] Entrar com usuário de Produção ou Entrega: o menu não aparece.
+
+---
+
+## Fase 5 — Pedidos, produção, entregas e pagamentos
 
 | Entregue | Onde |
 | --- | --- |

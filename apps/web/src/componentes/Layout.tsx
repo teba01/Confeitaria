@@ -1,6 +1,7 @@
 import {
   Boxes,
   CakeSlice,
+  ChartColumn,
   ClipboardCheck,
   ClipboardList,
   FileText,
@@ -41,6 +42,7 @@ const GRUPOS: Array<{ titulo?: string; itens: ItemMenu[] }> = [
     titulo: 'Vendas',
     itens: [
       { caminho: '/pedidos', rotulo: 'Pedidos', icone: <ClipboardCheck className="size-5" /> },
+      { caminho: '/relatorios', rotulo: 'Vendas e lucro', icone: <ChartColumn className="size-5" />, somenteAdmin: true },
       { caminho: '/orcamentos', rotulo: 'Orçamentos', icone: <FileText className="size-5" />, somenteAdmin: true },
       { caminho: '/produtos', rotulo: 'Produtos', icone: <CakeSlice className="size-5" /> },
       { caminho: '/clientes', rotulo: 'Clientes', icone: <Contact className="size-5" /> },
