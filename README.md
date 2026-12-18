@@ -20,7 +20,7 @@ Gestão de ingredientes, estoque, custos, orçamentos, pedidos, entregas, pagame
 | Reutilizar vencido: escolhe os itens, novo número e validade, **preços de hoje** | Detalhe → **Reutilizar** |
 | PDF a partir do modelo `apps/web/src/pdf/modelo-orcamento.html` (troque pelo modelo da confeitaria mantendo os `{{campos}}`) | Detalhe → **Gerar PDF** |
 | Envio no WhatsApp: no celular anexa o PDF direto; no computador baixa o PDF e abre a conversa do cliente com a mensagem pronta | **Enviar no WhatsApp** |
-| 135 testes automatizados (116 API, 19 telas) | |
+| 134 testes automatizados (116 API, 18 telas) | |
 
 **Garantias testadas:** 10 cliques simultâneos em "Aprovar" geram um único pedido; orçamento vencido, aprovado ou cancelado não pode ser aprovado nem cancelado de novo; desconto acima de 100% ou acima do valor dos produtos é recusado.
 
